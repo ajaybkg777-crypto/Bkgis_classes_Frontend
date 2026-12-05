@@ -1,0 +1,20 @@
+import { api } from './api';
+export const talentPath='/public/talent';
+export const talentError=error=>error.response?.data?.error?.message||'Unable to connect. Your saved registration is safe; please try again.';
+export function registrationHeaders(token){return {'X-Registration-Token':token};}
+export function newRegistrationSession(){const bytes=crypto.getRandomValues(new Uint8Array(32));return {token:btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=',''),idempotencyKey:crypto.randomUUID()};}
+export function rememberRegistration(id,token){try{sessionStorage.setItem('bkg-talent:'+id,token);sessionStorage.setItem('bkg-talent-latest',id);}catch{/* The private resume link still works without browser storage. */}}
+export function savedToken(id){try{return sessionStorage.getItem('bkg-talent:'+id)||'';}catch{return '';}}
+let checkoutPromise;
+function loadCheckout(){if(window.Razorpay)return Promise.resolve();if(checkoutPromise)return checkoutPromise;checkoutPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';script.async=true;script.onload=()=>{if(window.Razorpay)resolve();else{checkoutPromise=null;script.remove();reject(new Error('Secure checkout is unavailable'));}};script.onerror=()=>{checkoutPromise=null;script.remove();reject(new Error('Secure checkout could not load. Check your connection and retry.'));};document.head.appendChild(script);});return checkoutPromise;}
+export async function openTalentCheckout(registration,token,{onVerified,onMessage,onBusy}){
+  onBusy?.(true);const headers=registrationHeaders(token),path=talentPath+'/registrations/'+registration.registrationId;
+  try{
+    const {data}=await api.post(path+'/order',{}, {headers});await loadCheckout();
+    const options={key:data.data.keyId,order_id:data.data.order.id,amount:data.data.order.amount,currency:'INR',name:data.data.schoolName,description:'BKG Talent Search Examination registration',prefill:{name:registration.profile.name,email:registration.profile.email,contact:registration.profile.mobile},theme:{color:'#173B63'},modal:{ondismiss(){onBusy?.(false);onMessage?.('Checkout closed. Your registration is saved. You can retry payment using the same Registration ID.');}},handler:async response=>{
+      onBusy?.(true);try{const result=await api.post(path+'/verify',response,{headers});onVerified?.(result.data.data.registration);}catch(error){onMessage?.(talentError(error)+' Use Check payment status before paying again.');}finally{onBusy?.(false);}
+    }};
+    const checkout=new window.Razorpay(options);checkout.on('payment.failed',async()=>{onMessage?.('The payment attempt was unsuccessful. We are checking the payment status; do not create a new registration.');try{const result=await api.post(path+'/reconcile',{}, {headers});onVerified?.(result.data.data.registration);}catch{/* The status page offers reconciliation without treating a browser event as proof. */}finally{onBusy?.(false);}});checkout.open();
+  }catch(error){onBusy?.(false);onMessage?.(error.response?talentError(error):error.message);}
+}
+export async function downloadTalentFile(path,filename,token){const {data}=await api.get(path,{responseType:'blob',headers:registrationHeaders(token)}),url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}

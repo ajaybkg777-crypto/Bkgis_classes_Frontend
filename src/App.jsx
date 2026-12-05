@@ -16,6 +16,10 @@ import Courses from "./components/Courses";
 import ContactUs from "./components/ContactUs";
 import Faculty from "./components/Faculty";
 import Results from "./components/Results";
+const TalentRegistrationPage=React.lazy(()=>import('./pages/TalentRegistrationPage'));
+const TalentStatusPage=React.lazy(()=>import('./pages/TalentStatusPage'));
+const TalentLoginPage=React.lazy(()=>import('./pages/TalentLoginPage'));
+const TalentPasswordSetupPage=React.lazy(()=>import('./pages/TalentPasswordSetupPage'));
 
 /* ============ LAYOUT ============ */
 function PublicLayout({ children }) {
@@ -42,6 +46,10 @@ export default function App() {
           <Route path="/results" element={<PublicLayout><Results /></PublicLayout>} />
           <Route path="/faculty" element={<PublicLayout><Faculty /></PublicLayout>} />
           <Route path="/contact" element={<PublicLayout><ContactUs /></PublicLayout>} />
+          <Route path="/talent-search" element={<PublicLayout><TalentRegistrationPage /></PublicLayout>} />
+          <Route path="/talent-search/login" element={<PublicLayout><TalentLoginPage /></PublicLayout>} />
+          <Route path="/talent-search/password-setup" element={<PublicLayout><TalentPasswordSetupPage /></PublicLayout>} />
+          <Route path="/talent-search/status/:registrationId" element={<PublicLayout><TalentStatusPage /></PublicLayout>} />
          
 
           {/* 404 */}

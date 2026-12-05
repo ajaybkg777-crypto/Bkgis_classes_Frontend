@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { createServer } from 'vite';
+test('Talent Search student experience: validation, multi-step review and payment trust',{timeout:60000},async t=>{
+  const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://127.0.0.1:5173/talent-search'});
+  for(const key of ['window','document','navigator','HTMLElement','HTMLInputElement','Event','MouseEvent','File','Blob','FormData','sessionStorage','localStorage'])Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]});
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;URL.createObjectURL=()=> 'blob:test-photo';URL.revokeObjectURL=()=>{};
+  globalThis.IntersectionObserver=window.IntersectionObserver=class{constructor(){this.root=null;this.rootMargin='0px';this.thresholds=[0];}observe(){}unobserve(){}disconnect(){}takeRecords(){return [];}};
+  window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
+  const server=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});t.after(async()=>{await server.close();dom.window.close();});
+  const React=await import('react'),{MemoryRouter,Routes,Route}=await import('react-router-dom');
+  const{render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
+  const{default:Registration}=await server.ssrLoadModule('/src/pages/TalentRegistrationPage.jsx');
+  const{api}=await server.ssrLoadModule('/src/services/api.js');
+  const service=await server.ssrLoadModule('/src/services/talent.js');
+  const settings={paymentHold:false,title:'BKG Talent Search Examination',schoolName:'BKG International School',introduction:'Test-only exam information',classes:['5','6','7','8','9','10','11','12'],syllabus:[],importantDates:[],eligibility:'Classes 5 to 12',requireAdditionalDocument:false,additionalDocumentLabel:'Supporting document',contactPhone:'9826763101',contactEmail:'info@example.test',contactAddress:'Khargone'};
+  let accepting=true,posted=[];
+  api.get=async()=>({data:{data:{settings,acceptingRegistrations:accepting,paymentConfigured:true}}});
+  api.post=async(path,body,options)=>{posted.push({path,body,options});return {data:{data:{registration:{registrationId:'BKG-TSE-11111111111111'}}}};};
+  const defaultGet=api.get;t.afterEach(()=>{cleanup();api.get=defaultGet;localStorage.clear();window.history.replaceState({},'', '/talent-search');});
+  const element=()=>React.createElement(MemoryRouter,{initialEntries:['/talent-search']},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search',element:React.createElement(Registration)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement('p',null,'Saved registration status page')})));
+  await t.test('a content outage preserves public pages and reconnect restores database content',async()=>{
+    const {ContentProvider,useContent}=await server.ssrLoadModule('/src/content/ContentProvider.jsx');
+    function PublicPage(){const content=useContent('Homepage');return React.createElement('h1',null,content('text_2','Original public website'));}
+    const originalGet=api.get;api.get=async()=>{throw {response:{status:503}};};localStorage.clear();render(React.createElement(ContentProvider,null,React.createElement(PublicPage)));
+    await screen.findByRole('heading',{name:'Original public website'});assert.ok(screen.getByText(/Live updates and online services are temporarily unavailable/));assert.equal(screen.queryByText('Website is temporarily unavailable. Please try again.'),null);
+    api.get=async()=>({data:{data:{sections:{Homepage:{text_2:'Latest published public website'}}}}});fireEvent.click(screen.getByRole('button',{name:'Reconnect'}));await screen.findByRole('heading',{name:'Latest published public website'});assert.equal(screen.queryByText(/Live updates and online services/),null);assert.match(localStorage.getItem('bkg-public-site-v1'),/Latest published/);cleanup();localStorage.clear();api.get=originalGet;
+  });
+  await t.test('closed registration displays exam information and collects no student details',async()=>{
+    accepting=false;render(element());await screen.findByText('Registrations are currently closed.');assert.equal(screen.queryByLabelText(/Student full name/),null);cleanup();
+  });
+  await t.test('the actual homepage and navigation remain usable during an API outage',async()=>{
+    const {ContentProvider}=await server.ssrLoadModule('/src/content/ContentProvider.jsx');
+    const {default:App}=await server.ssrLoadModule('/src/App.jsx');
+    const originalGet=api.get;api.get=async()=>{throw {response:{status:503}};};localStorage.clear();window.history.replaceState({},'', '/');
+    render(React.createElement(ContentProvider,null,React.createElement(App)));
+    await screen.findByRole('heading',{name:/Welcome to BKG Classes/});assert.ok(screen.getByRole('navigation',{name:'Primary navigation'}));assert.ok(screen.getAllByRole('link',{name:/BKG Talent Search Exam/}).length>=2);assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Registration'}).getAttribute('href'),'/talent-search');assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Login'}).getAttribute('href'),'/talent-search/login');assert.ok(screen.getByRole('button',{name:'Reconnect'}));
+    cleanup();api.get=originalGet;window.history.replaceState({},'', '/talent-search');
+  });
+  await t.test('student, father and mother sections submit in order without document uploads',async()=>{
+    accepting=true;settings.paymentHold=true;render(element());await screen.findByLabelText(/Student full name/);
+    assert.equal(screen.queryByLabelText(/Father's name/),null);assert.equal(document.querySelector('input[type=file]'),null);
+    fireEvent.click(screen.getByRole('button',{name:'Continue'}));assert.ok(screen.getByLabelText(/Student full name/));
+    const change=(label,value)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});
+    for(const[label,value]of [[/Student full name/,'Test Student'],[/Date of birth/,'2014-01-02'],[/Gender/,'Female'],[/Current class/,'6'],[/School name/,'Test School'],[/Board/,'CBSE'],[/Student mobile number/,'9826763101'],[/Student email address/,'student@example.test'],[/^State/,'Madhya Pradesh'],[/District/,'Khargone'],[/City \/ village/,'Khargone'],[/Complete address/,'Test address'],[/PIN code/,'451001']])change(label,value);
+    fireEvent.click(screen.getByRole('button',{name:'Continue'}));await screen.findByLabelText(/Father's name/);assert.equal(screen.queryByLabelText(/Mother's name/),null);
+    for(const[label,value]of [[/Father's name/,'Test Father'],[/Father's occupation/,'Teacher'],[/Father's contact number/,'9876543210'],[/Parent \/ guardian/,'9876543210']])change(label,value);
+    fireEvent.click(screen.getByRole('button',{name:'Continue'}));await screen.findByLabelText(/Mother's name/);
+    for(const[label,value]of [[/Mother's name/,'Test Mother'],[/Mother's occupation/,'Teacher'],[/Mother's contact number/,'9123456789']])change(label,value);
+    fireEvent.click(screen.getByRole('button',{name:'Continue'}));await screen.findByText('Review your details');assert.ok(screen.getByText('Test Student'));assert.ok(screen.getByRole('button',{name:'Edit student details'}));assert.ok(screen.getByRole('button',{name:"Edit father's details"}));assert.ok(screen.getByRole('button',{name:"Edit mother's details"}));assert.equal(screen.queryByText('Photograph'),null);
+    fireEvent.click(screen.getByLabelText(/I confirm that the details are correct/));fireEvent.click(screen.getByRole('button',{name:'Submit registration'}));await screen.findByText('Saved registration status page');
+    assert.equal(posted.length,1);assert.match(posted[0].options.headers['X-Registration-Token'],/^[A-Za-z0-9_-]{43}$/);assert.equal(JSON.parse(posted[0].body.get('details')).schoolName,'Test School');assert.equal(posted[0].body.get('consent'),'true');assert.equal(posted[0].body.get('photograph'),null);assert.equal(posted[0].body.get('document'),null);assert.ok(sessionStorage.getItem('bkg-talent:BKG-TSE-11111111111111'));cleanup();
+  });
+  await t.test('student login reports invalid credentials and saves only a successful student session',async()=>{
+    const {default:StudentLogin}=await server.ssrLoadModule('/src/pages/TalentLoginPage.jsx');
+    render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/login']},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/login',element:React.createElement(StudentLogin)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement('p',null,'Student portal opened')}))));
+    fireEvent.change(screen.getByLabelText('Registration number'),{target:{value:'BKG-TSE-11111111111111'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'SyntheticTestPassword'}});
+    assert.equal(screen.getByLabelText('Password').type,'password');fireEvent.click(screen.getByRole('button',{name:'Show password'}));assert.equal(screen.getByLabelText('Password').type,'text');fireEvent.click(screen.getByRole('button',{name:'Hide password'}));assert.equal(screen.getByLabelText('Password').type,'password');
+    api.post=async()=>{throw {response:{data:{error:{message:'Registration number or password is incorrect'}}}};};fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await screen.findByRole('alert');assert.equal(screen.queryByText('Student portal opened'),null);
+    api.post=async(path,body)=>{assert.equal(path,'/public/talent/login');assert.equal(body.password,'SyntheticTestPassword');return {data:{data:{registrationId:'BKG-TSE-11111111111111',accessToken:'synthetic.student.session'}}};};
+    fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await screen.findByText('Student portal opened');assert.equal(service.savedToken('BKG-TSE-11111111111111'),'synthetic.student.session');cleanup();
+  });
+  await t.test('password setup checks confirmation and opens the student session only after server acceptance',async()=>{
+    const {default:PasswordSetup}=await server.ssrLoadModule('/src/pages/TalentPasswordSetupPage.jsx');
+    render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/password-setup#registrationId=BKG-TSE-11111111111111&token='+'a'.repeat(43)]},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/password-setup',element:React.createElement(PasswordSetup)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement('p',null,'Password setup completed')}))));
+    fireEvent.change(screen.getByLabelText('New password'),{target:{value:'SyntheticSetupPassword'}});fireEvent.change(screen.getByLabelText('Confirm new password'),{target:{value:'DifferentSetupPassword'}});
+    let requests=0;api.post=async(path,body)=>{requests++;assert.equal(path,'/public/talent/password-setup');assert.equal(body.token,'a'.repeat(43));return {data:{data:{registrationId:body.registrationId,accessToken:'synthetic.setup.session'}}};};
+    fireEvent.click(screen.getByRole('button',{name:'Set password & sign in'}));await screen.findByRole('alert');assert.equal(requests,0);
+    fireEvent.change(screen.getByLabelText('Confirm new password'),{target:{value:'SyntheticSetupPassword'}});fireEvent.click(screen.getByRole('button',{name:'Set password & sign in'}));await screen.findByText('Password setup completed');assert.equal(requests,1);cleanup();
+  });
+  await t.test('cancelled checkout preserves saved registration and does not claim payment success',async()=>{
+    let verified=false,busy=false,notice='',calls=[];
+    api.post=async path=>{calls.push(path);return {data:{data:{order:{id:'order_Test1234',amount:10000},keyId:'rzp_test_test',schoolName:'Test School'}}};};
+    window.Razorpay=class{constructor(options){this.options=options;}on(){}open(){this.options.modal.ondismiss();}};
+    await service.openTalentCheckout({registrationId:'BKG-TSE-11111111111111',profile:{name:'Test',email:'test@example.test',mobile:'9826763101'}},'a'.repeat(43),{onVerified:()=>{verified=true;},onBusy:value=>{busy=value;},onMessage:value=>{notice=value;}});
+    assert.equal(verified,false);assert.equal(busy,false);assert.equal(calls.length,1);assert.match(notice,/Checkout closed/);
+  });
+  await t.test('a success callback rejected by the server never becomes a confirmed registration',async()=>{
+    let verified=false,notice='';
+    api.post=async path=>{if(path.endsWith('/verify'))throw {response:{data:{error:{message:'Payment could not be verified'}}}};return {data:{data:{order:{id:'order_Test1234',amount:10000},keyId:'rzp_test_test',schoolName:'Test School'}}};};
+    window.Razorpay=class{constructor(options){this.options=options;}on(){}open(){this.options.handler({razorpay_order_id:'order_Test1234',razorpay_payment_id:'pay_Fake1234',razorpay_signature:'invalid'});}};
+    await service.openTalentCheckout({registrationId:'BKG-TSE-11111111111111',profile:{name:'Test',email:'test@example.test',mobile:'9826763101'}},'a'.repeat(43),{onVerified:()=>{verified=true;},onMessage:value=>{notice=value;}});await waitFor(()=>assert.match(notice,/could not be verified/));assert.equal(verified,false);
+  });
+});
