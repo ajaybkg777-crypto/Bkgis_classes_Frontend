@@ -1,3 +1,4 @@
+import { createBackendConnection,installBackendGate } from './backendConnection';
 import { installColdStartRecovery } from './coldStartRecovery';
 import axios from 'axios';
 
@@ -8,4 +9,10 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+const readiness=axios.create({baseURL:api.defaults.baseURL,withCredentials:true});
+export const backendConnection=createBackendConnection({probe:async timeout=>{
+  const response=await readiness.get('/ready',{timeout,headers:{'Cache-Control':'no-cache'}});
+  return response.data?.data?.status==='ready';
+}});
+installBackendGate(api,backendConnection);
 installColdStartRecovery(api);

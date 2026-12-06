@@ -45,6 +45,14 @@ test('Talent Search student experience: validation, multi-step review and paymen
     await screen.findByRole('heading',{name:/Welcome to BKG CLASSES/});assert.ok(screen.getByRole('navigation',{name:'Primary navigation'}));assert.ok(screen.getAllByRole('link',{name:/BKG Talent Search Exam/}).length>=2);assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Registration'}).getAttribute('href'),'/talent-search');assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Login'}).getAttribute('href'),'/talent-search/login');assert.equal(screen.queryByRole('button',{name:'Try now'}),null);
     cleanup();api.get=originalGet;window.history.replaceState({},'', '/talent-search');
   });
+  await t.test('unfinished student details restore after leaving and reopening the form',async()=>{
+    accepting=true;render(element());await screen.findByLabelText(/Student full name/);
+    fireEvent.change(screen.getByLabelText(/Student full name/),{target:{value:'Draft Student'}});
+    fireEvent.change(screen.getByLabelText('Birth day'),{target:{value:'2'}});fireEvent.change(screen.getByLabelText('Birth month'),{target:{value:'01'}});fireEvent.change(screen.getByLabelText('Birth year'),{target:{value:'2014'}});
+    const saved=JSON.parse(sessionStorage.getItem('bkg-talent-draft-v1'));cleanup();render(element());await screen.findByLabelText(/Student full name/);
+    assert.equal(screen.getByLabelText(/Student full name/).value,'Draft Student');assert.equal(screen.getByLabelText('Birth year').value,'2014');assert.equal(JSON.parse(sessionStorage.getItem('bkg-talent-draft-v1')).session.idempotencyKey,saved.session.idempotencyKey);
+    cleanup();sessionStorage.removeItem('bkg-talent-draft-v1');
+  });
   await t.test('student, father and mother sections submit in order without document uploads',async()=>{
     accepting=true;settings.paymentHold=true;render(element());await screen.findByLabelText(/Student full name/);
     assert.equal(screen.queryByLabelText(/Father's name/),null);assert.equal(document.querySelector('input[type=file]'),null);

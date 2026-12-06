@@ -1,6 +1,6 @@
 import { api } from './api';
 export const talentPath='/public/talent';
-export const talentError=error=>error.response?.data?.error?.message||'Unable to connect. Your saved registration is safe; please try again.';
+export const talentError=error=>error.code==='BACKEND_WAKING'?error.message:error.response?.data?.error?.message||'Unable to connect. Your saved registration is safe; please try again.';
 export function registrationHeaders(token){return {'X-Registration-Token':token};}
 export function newRegistrationSession(){const bytes=crypto.getRandomValues(new Uint8Array(32));return {token:btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=',''),idempotencyKey:crypto.randomUUID()};}
 export function rememberRegistration(id,token){try{sessionStorage.setItem('bkg-talent:'+id,token);sessionStorage.setItem('bkg-talent-latest',id);}catch{/* The private resume link still works without browser storage. */}}
