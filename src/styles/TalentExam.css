@@ -46,10 +46,13 @@
 /* Fixed navigation must not cover section links. */
 main [id]{scroll-margin-top:110px}
 
-/* Keep birth-date typing and the calendar action in one accessible field. */
-.talent-birth-date{position:relative;margin-top:9px}
-.talent-exam-page .talent-form-grid .talent-birth-date input{margin-top:0;padding-right:58px;min-width:0}
-.talent-birth-date button{position:absolute;right:5px;top:5px;bottom:5px;width:42px;display:grid;place-items:center;border:0;border-radius:6px;background:#edf3fa;color:#173b63;cursor:pointer}
-.talent-birth-date button:hover{background:#dce8f5}
-.talent-birth-date button:focus-visible{outline:3px solid #699ed8;outline-offset:2px}
+/* Separate birth-date parts make typing and month selection easier. */
+.talent-registration fieldset.talent-birth-date{min-width:0;margin:0;padding:0}
+.talent-birth-date legend{font-size:14px;font-weight:650;line-height:1.7;padding:0;color:#20344c}
+.talent-birth-date legend span{color:#ac402f}
+.talent-birth-date-parts{display:grid;grid-template-columns:minmax(60px,.7fr) minmax(100px,1.3fr) minmax(80px,1fr);gap:10px;margin-top:9px}
+.talent-exam-page .talent-birth-date-parts label{font-size:12px;color:#63768a;font-weight:500}
+.talent-exam-page .talent-form-grid .talent-birth-date-parts input,.talent-exam-page .talent-form-grid .talent-birth-date-parts select{margin-top:4px;padding:12px 8px}
 .talent-input-help{display:block;margin-top:7px;color:#63768a;font-size:12px;font-weight:400;line-height:1.6}
+.talent-exam-help{padding:16px 20px;border:1px solid #dfe6ef;background:#f3f6fb;border-radius:10px;margin:20px 0;line-height:1.8}
+.talent-exam-help a{color:#173b63;font-weight:700;white-space:nowrap}

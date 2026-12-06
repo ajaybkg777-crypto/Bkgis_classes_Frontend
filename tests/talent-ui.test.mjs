@@ -51,12 +51,13 @@ test('Talent Search student experience: validation, multi-step review and paymen
     fireEvent.click(screen.getByRole('button',{name:'Continue'}));assert.ok(screen.getByLabelText(/Student full name/));
     const board=screen.getByRole('combobox',{name:/Board/});
     for(const name of ['CBSE','MP Board (MPBSE)','ICSE / ISC','State Board','NIOS','Other'])assert.ok([...board.options].some(option=>option.text===name));
-    const birthDate=screen.getByLabelText(/Date of birth/);assert.equal(birthDate.type,'date');assert.equal(birthDate.autocomplete,'bday');
-    let pickerOpened=false;birthDate.showPicker=()=>{pickerOpened=true;};
-    fireEvent.click(screen.getByRole('button',{name:'Open birth date calendar'}));assert.equal(pickerOpened,true);assert.equal(document.activeElement,birthDate);
-    fireEvent.change(birthDate,{target:{value:'2099-01-01'}});assert.equal(birthDate.checkValidity(),false);
+    const birthDay=screen.getByLabelText('Birth day'),birthMonth=screen.getByLabelText('Birth month'),birthYear=screen.getByLabelText('Birth year');
+    fireEvent.change(birthDay,{target:{value:'31'}});fireEvent.change(birthMonth,{target:{value:'04'}});fireEvent.change(birthYear,{target:{value:'2014'}});assert.equal(birthDay.checkValidity(),false);
+    fireEvent.change(birthDay,{target:{value:'29'}});fireEvent.change(birthMonth,{target:{value:'02'}});assert.equal(birthDay.checkValidity(),false);
+    fireEvent.change(birthYear,{target:{value:'2012'}});assert.equal(birthDay.checkValidity(),true);
+    fireEvent.change(birthDay,{target:{value:'2'}});fireEvent.change(birthMonth,{target:{value:'01'}});fireEvent.change(birthYear,{target:{value:'2014'}});
     const change=(label,value)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});
-    for(const[label,value]of [[/Student full name/,'Test Student'],[/Date of birth/,'2014-01-02'],[/Gender/,'Female'],[/Current class/,'1'],[/School name/,'Test School'],[/Board/,'CBSE'],[/Student mobile number/,'9826763101'],[/Student email address/,'student@example.test'],[/^State/,'Madhya Pradesh'],[/District/,'Khargone'],[/City \/ village/,'Khargone'],[/Complete address/,'Test address'],[/PIN code/,'451001']])change(label,value);
+    for(const[label,value]of [[/Student full name/,'Test Student'],[/Gender/,'Female'],[/Current class/,'1'],[/School name/,'Test School'],[/Board/,'CBSE'],[/Student mobile number/,'9826763101'],[/Student email address/,'student@example.test'],[/^State/,'Madhya Pradesh'],[/District/,'Khargone'],[/City \/ village/,'Khargone'],[/Complete address/,'Test address'],[/PIN code/,'451001']])change(label,value);
     fireEvent.click(screen.getByRole('button',{name:'Continue'}));await screen.findByLabelText(/Father's name/);assert.equal(document.activeElement,screen.getByRole('heading',{name:"Father's details"}));assert.equal(screen.queryByLabelText(/Mother's name/),null);assert.equal(screen.queryByLabelText(/Parent \/ guardian mobile number/),null);
     for(const[label,value]of [[/Father's name/,'Test Father'],[/Father's occupation/,'Teacher'],[/Father's contact number/,'9876543210']])change(label,value);
     fireEvent.click(screen.getByRole('button',{name:'Continue'}));await screen.findByLabelText(/Mother's name/);assert.equal(document.activeElement,screen.getByRole('heading',{name:"Mother's details"}));
