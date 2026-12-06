@@ -1,12 +1,12 @@
 import { Announcements, Gallery } from './WebsiteExtras';
-import { TalentCta,TalentBanner } from './TalentCta';
+import { TalentCta } from './TalentCta';
 import { useContent } from "../content/ContentProvider";
 import React from "react";
 import { motion } from "framer-motion";
 import "../styles/Homepage.css";
 export default function Homepage() {
   const content = useContent("Homepage");
-  return <div className="homepage"><TalentBanner/><Announcements />
+  return <div className="homepage"><Announcements />
 
       {/* ================= HERO ================= */}
       <section className="hero-section">
