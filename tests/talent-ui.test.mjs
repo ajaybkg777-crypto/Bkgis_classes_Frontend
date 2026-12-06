@@ -14,12 +14,18 @@ test('Talent Search student experience: validation, multi-step review and paymen
   const{default:Registration}=await server.ssrLoadModule('/src/pages/TalentRegistrationPage.jsx');
   const{api}=await server.ssrLoadModule('/src/services/api.js');
   const service=await server.ssrLoadModule('/src/services/talent.js');
-  const settings={paymentHold:false,title:'BKG Talent Search Examination',schoolName:'BKG International School',introduction:'Test-only exam information',classes:['5','6','7','8','9','10','11','12'],syllabus:[],importantDates:[],eligibility:'Classes 5 to 12',requireAdditionalDocument:false,additionalDocumentLabel:'Supporting document',contactPhone:'9826763101',contactEmail:'info@example.test',contactAddress:'Khargone'};
+  const settings={feePaise:100,paymentHold:false,title:'BKG Talent Search Examination',schoolName:'BKG International School',introduction:'Test-only exam information',classes:['5','6','7','8','9','10','11','12'],syllabus:[],importantDates:[],eligibility:'Classes 5 to 12',requireAdditionalDocument:false,additionalDocumentLabel:'Supporting document',contactPhone:'9826763101',contactEmail:'info@example.test',contactAddress:'Khargone'};
   let accepting=true,posted=[];
   api.get=async()=>({data:{data:{settings,acceptingRegistrations:accepting,paymentConfigured:true}}});
   api.post=async(path,body,options)=>{posted.push({path,body,options});return {data:{data:{registration:{registrationId:'BKG-TSE-11111111111111'}}}};};
   const defaultGet=api.get;t.afterEach(()=>{cleanup();api.get=defaultGet;localStorage.clear();window.history.replaceState({},'', '/talent-search');});
   const element=()=>React.createElement(MemoryRouter,{initialEntries:['/talent-search']},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search',element:React.createElement(Registration)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement('p',null,'Saved registration status page')})));
+  await t.test('registration displays the server fee without a fixed INR 100 price',async()=>{
+    render(element());await screen.findByLabelText(/Student full name/);
+    assert.ok(screen.getAllByText(service.talentFeeLabel(100),{exact:true}).length>=2);
+    assert.equal(screen.queryByText(/100 registration fee/),null);
+    cleanup();
+  });
   await t.test('a content outage preserves public pages and reconnect restores database content',async()=>{
     const {ContentProvider,useContent}=await server.ssrLoadModule('/src/content/ContentProvider.jsx');
     function PublicPage(){const content=useContent('Homepage');return React.createElement('h1',null,content('text_2','Original public website'));}

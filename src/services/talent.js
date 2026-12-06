@@ -18,3 +18,5 @@ export async function openTalentCheckout(registration,token,{onVerified,onMessag
   }catch(error){onBusy?.(false);onMessage?.(error.response?talentError(error):error.message);}
 }
 export async function downloadTalentFile(path,filename,token){const {data}=await api.get(path,{responseType:'blob',headers:registrationHeaders(token)}),url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+export function talentFeeLabel(paise){return Number.isSafeInteger(paise)&&paise>=100?'\u20b9'+(paise/100).toLocaleString('en-IN',{minimumFractionDigits:paise%100?2:0,maximumFractionDigits:2}):'\u2014';}
