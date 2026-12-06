@@ -1,4 +1,4 @@
-import { Announcements, Gallery } from './WebsiteExtras';
+import { Announcements } from './WebsiteExtras';
 import { TalentCta } from './TalentCta';
 import { useContent } from "../content/ContentProvider";
 import React from "react";
@@ -329,7 +329,7 @@ export default function Homepage() {
         </div>
       </section>
 
-      <Gallery />
+      
 {/* ================= CTA ================= */}
       <section className="cta-section">
         <div className="cta-overlay"></div>
