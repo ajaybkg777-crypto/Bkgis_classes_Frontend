@@ -89,4 +89,13 @@ test('Talent Search student experience: validation, multi-step review and paymen
     window.Razorpay=class{constructor(options){this.options=options;}on(){}open(){this.options.handler({razorpay_order_id:'order_Test1234',razorpay_payment_id:'pay_Fake1234',razorpay_signature:'invalid'});}};
     await service.openTalentCheckout({registrationId:'BKG-TSE-11111111111111',profile:{name:'Test',email:'test@example.test',mobile:'9826763101'}},'a'.repeat(43),{onVerified:()=>{verified=true;},onMessage:value=>{notice=value;}});await waitFor(()=>assert.match(notice,/could not be verified/));assert.equal(verified,false);
   });
+  await t.test('callback requests show success only for a confirmed save and retain fields on failure',async()=>{
+    const {EnquiryForm}=await server.ssrLoadModule('/src/components/WebsiteExtras.jsx');
+    render(React.createElement(EnquiryForm));
+    const fill=()=>{fireEvent.change(screen.getByLabelText('Your name'),{target:{value:'Callback test'}});fireEvent.change(screen.getByLabelText('Mobile number'),{target:{value:'9000000000'}});fireEvent.change(screen.getByLabelText('How can we help?'),{target:{value:'Integration-only callback request'}});};
+    api.post=async(path,body)=>{assert.equal(path,'/public/enquiries');assert.equal(body.message,'Integration-only callback request');return {data:{data:{id:'a'.repeat(24)}}};};
+    fill();fireEvent.click(screen.getByRole('button',{name:'Send enquiry'}));await screen.findByText('Thank you. Our team will contact you soon.');assert.equal(screen.getByLabelText('Your name').value,'');
+    api.post=async()=>({data:'unexpected proxy HTML'});fill();fireEvent.click(screen.getByRole('button',{name:'Send enquiry'}));await screen.findByRole('alert');assert.equal(screen.getByLabelText('Your name').value,'Callback test');assert.equal(screen.queryByText('Thank you. Our team will contact you soon.'),null);cleanup();
+  });
+
 });
