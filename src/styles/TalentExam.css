@@ -45,3 +45,11 @@
 
 /* Fixed navigation must not cover section links. */
 main [id]{scroll-margin-top:110px}
+
+/* Keep birth-date typing and the calendar action in one accessible field. */
+.talent-birth-date{position:relative;margin-top:9px}
+.talent-exam-page .talent-form-grid .talent-birth-date input{margin-top:0;padding-right:58px;min-width:0}
+.talent-birth-date button{position:absolute;right:5px;top:5px;bottom:5px;width:42px;display:grid;place-items:center;border:0;border-radius:6px;background:#edf3fa;color:#173b63;cursor:pointer}
+.talent-birth-date button:hover{background:#dce8f5}
+.talent-birth-date button:focus-visible{outline:3px solid #699ed8;outline-offset:2px}
+.talent-input-help{display:block;margin-top:7px;color:#63768a;font-size:12px;font-weight:400;line-height:1.6}
