@@ -72,7 +72,7 @@ export default function Results() {
         </motion.div>
       </section>
 
-      <section className="results-stats" aria-label="BKG Classes result highlights">
+      <section className="results-stats" aria-label="BKG CLASSES result highlights">
         <div className="results-stats-grid">
           {content("list_4", [{
           icon: <FaUserGraduate />,
@@ -141,7 +141,7 @@ export default function Results() {
       <section className="achievement-section">
         <motion.div className="achievement-content" variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport}>
           <span className="results-label">{content("text_9", " Result Strategy ")}</span>
-          <h2>{content("text_10", " How BKG Classes improves performance. ")}</h2>
+          <h2>{content("text_10", " How BKG CLASSES improves performance. ")}</h2>
           <p>{content("text_11", " Our result system is simple: strong concepts, regular practice, honest analysis, and timely doubt support. ")}</p>
         </motion.div>
 
@@ -158,7 +158,7 @@ export default function Results() {
       <section className="results-cta">
         <div>
           <span className="results-label">{content("text_13", " Next Success Story ")}</span>
-          <h2>{content("text_14", " Be the next topper at BKG Classes. ")}</h2>
+          <h2>{content("text_14", " Be the next topper at BKG CLASSES. ")}</h2>
           <p>{content("text_15", " Join focused batches for boards, JEE, NEET, and foundation courses. ")}</p>
         </div>
         <a href={content("url_16", "https://wa.me/919826763101?text=Hello%20I%20want%20to%20enroll")} target="_blank" rel="noopener noreferrer" className="results-cta-btn">

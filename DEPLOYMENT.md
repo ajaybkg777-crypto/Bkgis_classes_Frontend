@@ -112,3 +112,7 @@ Talent Search settings store `feePaise` as integer paise, with a default of 100 
 ## Public page loading
 
 Public pages render immediately from saved or built-in content while CMS data loads in the background. Public reads have a 45-second timeout for service startup, a single request in flight, throttled focus refreshes and bounded automatic retries. One transient failure does not show a global error; three consecutive failures show a compact automatic-retry notice, which clears after recovery. Forms and payment writes are never automatically replayed. Production API URLs use the relative Vercel proxy; old VITE_API_BASE_URL overrides do not affect production. Exact site/admin origins still must be present in Render CLIENT_ORIGINS.
+
+## Organisation branding
+
+The organisation brand is BKG CLASSES across public pages, the admin portal, transactional email, payment checkout, receipts and admit cards. The historical settings API field `schoolName` remains for compatibility and now holds the organisation brand. Student `profile.schoolName` continues to record the actual student school and is not rebranded.

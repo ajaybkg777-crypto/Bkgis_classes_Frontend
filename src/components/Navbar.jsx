@@ -40,9 +40,9 @@ export default function Navbar() {
   return <header className={`navbar ${scrolled ? "scrolled" : ""}`}>
       <div className="navbar-container">
         <NavLink to="/" className="navbar-logo" onClick={closeMenu}>
-          <img src={content("image_1", "/assets/logo.png")} alt={content("text_2", "BKG Classes")} />
+          <img src={content("image_1", "/assets/logo.png")} alt={content("text_2", "BKG CLASSES")} />
           <div className="logo-text">
-            <span className="logo-name">{content("text_3", " BKG Classes ")}</span>
+            <span className="logo-name">{content("text_3", " BKG CLASSES ")}</span>
             <span className="logo-tagline">{content("text_4", " Best Coaching in Khargone ")}</span>
           </div>
         </NavLink>

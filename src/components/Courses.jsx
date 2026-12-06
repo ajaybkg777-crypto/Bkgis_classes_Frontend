@@ -53,7 +53,7 @@ export default function Courses() {
         classes: course.eligibility || 'Contact us for eligibility',
         points: [course.duration, course.fees > 0 ? `Fees: INR ${course.fees.toLocaleString('en-IN')}` : null].filter(Boolean),
         icon: <FaBook />,
-        badge: 'BKG Classes'
+        badge: 'BKG CLASSES'
       })));
       setStatus('ready');
     }).catch(() => {
@@ -73,7 +73,7 @@ export default function Courses() {
       }} transition={{
         duration: 0.7
       }}>
-          <span className="courses-label">{content("text_1", " Courses at BKG Classes ")}</span>
+          <span className="courses-label">{content("text_1", " Courses at BKG CLASSES ")}</span>
           <h1>{content("text_2", " Choose the right course for your success. ")}</h1>
           <p>{content("text_3", " Professional coaching for school exams, JEE, NEET, and foundation learning. ")}</p>
         </motion.div>
@@ -138,7 +138,7 @@ export default function Courses() {
       <section className="courses-cta">
         <div>
           <span className="courses-label">{content("text_13", " Admission Open ")}</span>
-          <h2>{content("text_14", " Start your journey with BKG Classes. ")}</h2>
+          <h2>{content("text_14", " Start your journey with BKG CLASSES. ")}</h2>
           <p>{content("text_15", " Talk to our team and select the best course for your goal. ")}</p>
         </div>
         <a href={content("url_16", "tel:+919826763101")} className="courses-cta-btn">

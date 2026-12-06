@@ -97,7 +97,7 @@ export default function Faculty() {
           <span className="faculty-label">{content("text_4", " Why Our Teachers Stand Out ")}</span>
           <h2>{content("text_5", " Professional guidance with personal attention. ")}</h2>
         </div>
-        <p>{content("text_6", " At BKG Classes, faculty members focus on clarity, consistency, and confidence. Students get structured classes, doubt support, exam strategy, and regular feedback. ")}</p>
+        <p>{content("text_6", " At BKG CLASSES, faculty members focus on clarity, consistency, and confidence. Students get structured classes, doubt support, exam strategy, and regular feedback. ")}</p>
       </section>
 
       <section className="faculty-leadership">

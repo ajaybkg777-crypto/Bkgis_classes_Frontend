@@ -6,7 +6,7 @@ import { ArrowUpRight, BookOpen, Clock, Mail, MapPin, MessageCircle, Phone, User
 const contactCards = [{
   icon: MapPin,
   title: "Visit Campus",
-  text: "BKG International School, Khargone - Sanawad Road, Fata, Bid, Madhya Pradesh 451001",
+  text: "BKG CLASSES - Sanawad Road, Fata, Bid, Madhya Pradesh 451001",
   href: "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh",
   action: "Open map"
 }, {
@@ -46,7 +46,7 @@ export default function ContactUs() {
         <div className="hero-text">
           <span className="contact-kicker">{content("text_1", " Admissions and enquiries ")}</span>
           <h1>{content("text_2", " Let us help you choose the right course. ")}</h1>
-          <p>{content("text_3", " Connect with BKG Classes for admissions, course guidance, class schedules, and campus visits. Our team will help you with clear, practical information. ")}</p>
+          <p>{content("text_3", " Connect with BKG CLASSES for admissions, course guidance, class schedules, and campus visits. Our team will help you with clear, practical information. ")}</p>
           <div className="hero-actions">
             <a href={content("url_4", "tel:9826763101")} className="contact-primary-btn">
               <Phone size={18} />{content("text_5", " Call 098267 63101 ")}</a>
@@ -60,7 +60,7 @@ export default function ContactUs() {
         {content("list_8", [{
         icon: MapPin,
         title: "Visit Campus",
-        text: "BKG International School, Khargone - Sanawad Road, Fata, Bid, Madhya Pradesh 451001",
+        text: "BKG CLASSES - Sanawad Road, Fata, Bid, Madhya Pradesh 451001",
         href: "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh",
         action: "Open map"
       }, {
@@ -139,7 +139,7 @@ export default function ContactUs() {
         </div>
 
         <div className="map-box-pro">
-          <iframe title={content("text_13", "BKG International School Map")} src={content("image_14", "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh&output=embed")} loading="lazy" allowFullScreen />
+          <iframe title={content("text_13", "BKG CLASSES Map")} src={content("image_14", "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh&output=embed")} loading="lazy" allowFullScreen />
         </div>
       </section><EnquiryForm /></div>;
 }

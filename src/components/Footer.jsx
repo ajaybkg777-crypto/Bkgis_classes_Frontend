@@ -10,11 +10,11 @@ export default function Footer() {
           <div className="footer-logo">
             <FaGraduationCap className="logo-icon" />
             <div>
-              <h3>{content("text_1", " BKG Classes ")}</h3>
+              <h3>{content("text_1", " BKG CLASSES ")}</h3>
               <span>{content("text_2", " Best Coaching in Khargone ")}</span>
             </div>
           </div>
-          <p>{content("text_3", " Since 2002, BKG Classes has helped students learn better and perform with confidence. ")}</p>
+          <p>{content("text_3", " Since 2002, BKG CLASSES has helped students learn better and perform with confidence. ")}</p>
           <div className="footer-badges">
             <span>{content("text_4", " Expert Faculty ")}</span>
             <span>{content("text_5", " Regular Tests ")}</span>
@@ -27,7 +27,7 @@ export default function Footer() {
           <div className="footer-contact">
             <p>
               <FaMapMarkerAlt className="footer-icon" />
-             <a href={content("url_8", "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh")} target="_blank" rel="noreferrer">{content("text_9", " BKG Classes, Khargone, Madhya Pradesh ")}</a>
+             <a href={content("url_8", "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh")} target="_blank" rel="noreferrer">{content("text_9", " BKG CLASSES, Khargone, Madhya Pradesh ")}</a>
             </p>
             <p>
               <FaPhoneAlt className="footer-icon" />
@@ -58,7 +58,7 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>{content("text_19", " \xA9 ")}{new Date().getFullYear()} <strong>{content("text_20", " BKG Classes ")}</strong>{content("text_21", " | Shaping Futures with Excellence ")}</p>
+        <p>{content("text_19", " \xA9 ")}{new Date().getFullYear()} <strong>{content("text_20", " BKG CLASSES ")}</strong>{content("text_21", " | Shaping Futures with Excellence ")}</p>
       </div>
     </footer>;
 }

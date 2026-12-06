@@ -20,7 +20,7 @@ export default function Homepage() {
           y: 0
         }} transition={{
           duration: 0.8
-        }}>{content("text_1", " Welcome to ")}<span className="highlight">{content("text_2", " BKG Classes ")}</span>
+        }}>{content("text_1", " Welcome to ")}<span className="highlight">{content("text_2", " BKG CLASSES ")}</span>
           </motion.h1>
           <motion.p initial={{
           opacity: 0,
@@ -89,7 +89,7 @@ export default function Homepage() {
     {/* RIGHT SIDE IMAGE */}
     <div className="director-image">
       <div className="image-wrapper">
-        <img loading="lazy" decoding="async" src={content("image_23", "/assets/founder.jpg")} alt={content("text_24", "Director of BKG Classes")} />
+        <img loading="lazy" decoding="async" src={content("image_23", "/assets/founder.jpg")} alt={content("text_24", "Director of BKG CLASSES")} />
         <span className="image-badge">{content("text_25", " Since 2002 ")}</span>
       </div>
       <h3 className="director-name">{content("text_26", " Mr. Hariom Gupta ")}</h3>
@@ -100,7 +100,7 @@ export default function Homepage() {
 </section>
       {/* ================= WHY CHOOSE US ================= */}
       <section className="why-section">
-        <h2 className="section-title">{content("text_28", " Why Choose ")}<span>{content("text_29", " BKG Classes ")}</span></h2>
+        <h2 className="section-title">{content("text_28", " Why Choose ")}<span>{content("text_29", " BKG CLASSES ")}</span></h2>
         <p className="section-subtitle">{content("text_30", " One of the best coaching institutes in Khargone with expert teachers, smart learning methods, and consistent results. ")}</p>
         
         <div className="why-grid">
@@ -293,7 +293,7 @@ export default function Homepage() {
       {/* ================= TESTIMONIAL ================= */}
       <section className="testimonial-section">
         <h2 className="section-title">{content("text_48", " Student ")}<span>{content("text_49", " Feedback ")}</span></h2>
-        <p className="section-subtitle">{content("text_50", " Hear what our students have to say about their journey at BKG Classes ")}</p>
+        <p className="section-subtitle">{content("text_50", " Hear what our students have to say about their journey at BKG CLASSES ")}</p>
 
         <div className="testimonial-grid">
           {content("list_51", [{
@@ -301,11 +301,11 @@ export default function Homepage() {
           name: "Rahul Sharma",
           class: "JEE Student"
         }, {
-          quote: "BKG Classes helped me crack NEET with a great rank. The study material and test series were extremely helpful.",
+          quote: "BKG CLASSES helped me crack NEET with a great rank. The study material and test series were extremely helpful.",
           name: "Priya Singh",
           class: "NEET Student"
         }, {
-          quote: "Excellent faculty and supportive environment. I scored 95% in my board exams thanks to BKG Classes.",
+          quote: "Excellent faculty and supportive environment. I scored 95% in my board exams thanks to BKG CLASSES.",
           name: "Amit Patel",
           class: "Class 12 Student"
         }]).map((testimonial, i) => <motion.div key={i} className="testimonial-card" initial={{
@@ -343,7 +343,7 @@ export default function Homepage() {
         once: true
       }}>
           <h2>{content("text_53", " Start Your Success Journey ")}</h2>
-          <p>{content("text_54", " Join thousands of successful students at BKG Classes ")}</p>
+          <p>{content("text_54", " Join thousands of successful students at BKG CLASSES ")}</p>
           <div className="cta-buttons">
            <a href={content("url_55", "https://wa.me/919876543210?text=Hello%20I%20want%20to%20know%20about%20admission")} target="_blank" rel="noopener noreferrer" className="btn primary">{content("text_56", " Enroll Now ")}</a>
             <a href={content("url_57", "tel:+919826763101")} className="btn secondary">{content("text_58", " Call Us ")}</a>

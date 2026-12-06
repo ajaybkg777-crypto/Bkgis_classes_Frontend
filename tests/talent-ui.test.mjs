@@ -14,7 +14,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
   const{default:Registration}=await server.ssrLoadModule('/src/pages/TalentRegistrationPage.jsx');
   const{api}=await server.ssrLoadModule('/src/services/api.js');
   const service=await server.ssrLoadModule('/src/services/talent.js');
-  const settings={feePaise:100,paymentHold:false,title:'BKG Talent Search Examination',schoolName:'BKG International School',introduction:'Test-only exam information',classes:['5','6','7','8','9','10','11','12'],syllabus:[],importantDates:[],eligibility:'Classes 5 to 12',requireAdditionalDocument:false,additionalDocumentLabel:'Supporting document',contactPhone:'9826763101',contactEmail:'info@example.test',contactAddress:'Khargone'};
+  const settings={feePaise:100,paymentHold:false,title:'BKG Talent Search Examination',schoolName:'BKG CLASSES',introduction:'Test-only exam information',classes:['5','6','7','8','9','10','11','12'],syllabus:[],importantDates:[],eligibility:'Classes 5 to 12',requireAdditionalDocument:false,additionalDocumentLabel:'Supporting document',contactPhone:'9826763101',contactEmail:'info@example.test',contactAddress:'Khargone'};
   let accepting=true,posted=[];
   api.get=async()=>({data:{data:{settings,acceptingRegistrations:accepting,paymentConfigured:true}}});
   api.post=async(path,body,options)=>{posted.push({path,body,options});return {data:{data:{registration:{registrationId:'BKG-TSE-11111111111111'}}}};};
@@ -41,7 +41,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
     const {default:App}=await server.ssrLoadModule('/src/App.jsx');
     const originalGet=api.get;api.get=async()=>{throw {response:{status:503}};};localStorage.clear();window.history.replaceState({},'', '/');
     render(React.createElement(ContentProvider,null,React.createElement(App)));
-    await screen.findByRole('heading',{name:/Welcome to BKG Classes/});assert.ok(screen.getByRole('navigation',{name:'Primary navigation'}));assert.ok(screen.getAllByRole('link',{name:/BKG Talent Search Exam/}).length>=2);assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Registration'}).getAttribute('href'),'/talent-search');assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Login'}).getAttribute('href'),'/talent-search/login');assert.equal(screen.queryByRole('button',{name:'Try now'}),null);
+    await screen.findByRole('heading',{name:/Welcome to BKG CLASSES/});assert.ok(screen.getByRole('navigation',{name:'Primary navigation'}));assert.ok(screen.getAllByRole('link',{name:/BKG Talent Search Exam/}).length>=2);assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Registration'}).getAttribute('href'),'/talent-search');assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Login'}).getAttribute('href'),'/talent-search/login');assert.equal(screen.queryByRole('button',{name:'Try now'}),null);
     cleanup();api.get=originalGet;window.history.replaceState({},'', '/talent-search');
   });
   await t.test('student, father and mother sections submit in order without document uploads',async()=>{
