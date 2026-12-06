@@ -42,3 +42,6 @@
 
 /* Keep the active form step below the fixed navigation after Next, Back or Edit. */
 #talent-current-section{scroll-margin-top:110px}
+
+/* Fixed navigation must not cover section links. */
+main [id]{scroll-margin-top:110px}

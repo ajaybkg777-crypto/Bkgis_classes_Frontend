@@ -6,6 +6,7 @@ import {
   Route,
 } from "react-router-dom";
 
+import NavigationScroll from './components/NavigationScroll';
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
@@ -36,6 +37,7 @@ function PublicLayout({ children }) {
 export default function App() {
   return (
     <Router>
+      <NavigationScroll />
       <Suspense fallback={<div style={{ textAlign: "center", padding: "100px" }}>Loading...</div>}>
         <Routes>
 

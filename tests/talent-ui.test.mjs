@@ -7,6 +7,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
   for(const key of ['window','document','navigator','HTMLElement','HTMLInputElement','Event','MouseEvent','File','Blob','FormData','sessionStorage','localStorage'])Object.defineProperty(globalThis,key,{configurable:true,value:dom.window[key]});
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;URL.createObjectURL=()=> 'blob:test-photo';URL.revokeObjectURL=()=>{};
   globalThis.IntersectionObserver=window.IntersectionObserver=class{constructor(){this.root=null;this.rootMargin='0px';this.thresholds=[0];}observe(){}unobserve(){}disconnect(){}takeRecords(){return [];}};
+  window.scrollTo=()=>{};
   window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
   const server=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});t.after(async()=>{await server.close();dom.window.close();});
   const React=await import('react'),{MemoryRouter,Routes,Route}=await import('react-router-dom');
