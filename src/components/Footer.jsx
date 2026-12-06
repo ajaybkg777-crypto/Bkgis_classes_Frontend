@@ -35,7 +35,7 @@ export default function Footer() {
             </p>
             <p>
               <FaEnvelope className="footer-icon" />
-              <a href={content("url_12", "mailto:info@bkgis.in")}>{content("text_13", " info@bkgis.in ")}</a>
+              <a href={content("url_12", "mailto:ajaybkg777@gmail.com")}>{content("text_13", " ajaybkg777@gmail.com ")}</a>
             </p>
           </div>
         </div>

@@ -18,8 +18,8 @@ const contactCards = [{
 }, {
   icon: Mail,
   title: "Email Support",
-  text: "Send your enquiry to info@bkgis.in",
-  href: "mailto:info@bkgis.in",
+  text: "Send your enquiry to ajaybkg777@gmail.com",
+  href: "mailto:ajaybkg777@gmail.com",
   action: "Send email"
 }, {
   icon: Clock,
@@ -72,8 +72,8 @@ export default function ContactUs() {
       }, {
         icon: Mail,
         title: "Email Support",
-        text: "Send your enquiry to info@bkgis.in",
-        href: "mailto:info@bkgis.in",
+        text: "Send your enquiry to ajaybkg777@gmail.com",
+        href: "mailto:ajaybkg777@gmail.com",
         action: "Send email"
       }, {
         icon: Clock,
