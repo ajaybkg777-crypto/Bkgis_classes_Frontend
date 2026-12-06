@@ -108,3 +108,7 @@ The checked-in Vercel proxy now targets `https://bkgis-classes-backend.onrender.
 ## Registration fee
 
 Talent Search settings store `feePaise` as integer paise, with a default of 100 (INR 1). Admin > Talent Search > Exam settings > Registration fee edits the fee for new registrations. Each registration stores its fee at submission; existing registrations/orders/payments/refunds and receipts retain that saved amount. The minimum fee is INR 1, maximum INR 100,000. Payment signatures, gateway amount checks, receipts and notification amounts use the registration snapshot, never a browser-provided fee.
+
+## Public page loading
+
+Public pages render immediately from saved or built-in content while CMS data loads in the background. Public reads have a 45-second timeout for service startup, a single request in flight, throttled focus refreshes and bounded automatic retries. One transient failure does not show a global error; three consecutive failures show a compact automatic-retry notice, which clears after recovery. Forms and payment writes are never automatically replayed. Production API URLs use the relative Vercel proxy; old VITE_API_BASE_URL overrides do not affect production. Exact site/admin origins still must be present in Render CLIENT_ORIGINS.

@@ -89,7 +89,7 @@ export default function Homepage() {
     {/* RIGHT SIDE IMAGE */}
     <div className="director-image">
       <div className="image-wrapper">
-        <img src={content("image_23", "/assets/founder.jpg")} alt={content("text_24", "Director of BKG Classes")} />
+        <img loading="lazy" decoding="async" src={content("image_23", "/assets/founder.jpg")} alt={content("text_24", "Director of BKG Classes")} />
         <span className="image-badge">{content("text_25", " Since 2002 ")}</span>
       </div>
       <h3 className="director-name">{content("text_26", " Mr. Hariom Gupta ")}</h3>
@@ -276,7 +276,7 @@ export default function Homepage() {
           delay: i * 0.1
         }}>
               <div className="faculty-img">
-                <img src={teacher.image} alt={teacher.name} />
+                <img loading="lazy" decoding="async" src={teacher.image} alt={teacher.name} />
               </div>
               <div className="faculty-card-content">
                 <h3>{teacher.name}</h3>

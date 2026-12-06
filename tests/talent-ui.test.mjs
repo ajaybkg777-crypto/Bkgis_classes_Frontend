@@ -26,12 +26,12 @@ test('Talent Search student experience: validation, multi-step review and paymen
     assert.equal(screen.queryByText(/100 registration fee/),null);
     cleanup();
   });
-  await t.test('a content outage preserves public pages and reconnect restores database content',async()=>{
+  await t.test('public pages render immediately and transient errors recover without a reconnect popup',async()=>{
     const {ContentProvider,useContent}=await server.ssrLoadModule('/src/content/ContentProvider.jsx');
     function PublicPage(){const content=useContent('Homepage');return React.createElement('h1',null,content('text_2','Original public website'));}
     const originalGet=api.get;api.get=async()=>{throw {response:{status:503}};};localStorage.clear();render(React.createElement(ContentProvider,null,React.createElement(PublicPage)));
-    await screen.findByRole('heading',{name:'Original public website'});assert.ok(screen.getByText(/Live updates and online services are temporarily unavailable/));assert.equal(screen.queryByText('Website is temporarily unavailable. Please try again.'),null);
-    api.get=async()=>({data:{data:{sections:{Homepage:{text_2:'Latest published public website'}}}}});fireEvent.click(screen.getByRole('button',{name:'Reconnect'}));await screen.findByRole('heading',{name:'Latest published public website'});assert.equal(screen.queryByText(/Live updates and online services/),null);assert.match(localStorage.getItem('bkg-public-site-v1'),/Latest published/);cleanup();localStorage.clear();api.get=originalGet;
+    await screen.findByRole('heading',{name:'Original public website'});assert.equal(screen.queryByText(/Website updates are temporarily delayed/),null);assert.equal(screen.queryByText('Website is temporarily unavailable. Please try again.'),null);
+    api.get=async()=>({data:{data:{sections:{Homepage:{text_2:'Latest published public website'}}}}});fireEvent(window,new Event('online'));await screen.findByRole('heading',{name:'Latest published public website'});assert.equal(screen.queryByText(/Website updates are temporarily delayed/),null);assert.match(localStorage.getItem('bkg-public-site-v1'),/Latest published/);cleanup();localStorage.clear();api.get=originalGet;
   });
   await t.test('closed registration displays exam information and collects no student details',async()=>{
     accepting=false;render(element());await screen.findByText('Registrations are currently closed.');assert.equal(screen.queryByLabelText(/Student full name/),null);cleanup();
@@ -41,7 +41,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
     const {default:App}=await server.ssrLoadModule('/src/App.jsx');
     const originalGet=api.get;api.get=async()=>{throw {response:{status:503}};};localStorage.clear();window.history.replaceState({},'', '/');
     render(React.createElement(ContentProvider,null,React.createElement(App)));
-    await screen.findByRole('heading',{name:/Welcome to BKG Classes/});assert.ok(screen.getByRole('navigation',{name:'Primary navigation'}));assert.ok(screen.getAllByRole('link',{name:/BKG Talent Search Exam/}).length>=2);assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Registration'}).getAttribute('href'),'/talent-search');assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Login'}).getAttribute('href'),'/talent-search/login');assert.ok(screen.getByRole('button',{name:'Reconnect'}));
+    await screen.findByRole('heading',{name:/Welcome to BKG Classes/});assert.ok(screen.getByRole('navigation',{name:'Primary navigation'}));assert.ok(screen.getAllByRole('link',{name:/BKG Talent Search Exam/}).length>=2);assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Registration'}).getAttribute('href'),'/talent-search');assert.equal(screen.getByRole('link',{name:'BKG Talent Search Exam Login'}).getAttribute('href'),'/talent-search/login');assert.equal(screen.queryByRole('button',{name:'Try now'}),null);
     cleanup();api.get=originalGet;window.history.replaceState({},'', '/talent-search');
   });
   await t.test('student, father and mother sections submit in order without document uploads',async()=>{
