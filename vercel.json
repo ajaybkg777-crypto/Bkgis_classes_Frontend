@@ -4,8 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://api.bkgclasses.in/api/:path*" },
-    { "source": "/media/:path*", "destination": "https://api.bkgclasses.in/media/:path*" },
+    { "source": "/api/:path*", "destination": "https://bkgis-classes-backend.onrender.com/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://bkgis-classes-backend.onrender.com/media/:path*" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [
