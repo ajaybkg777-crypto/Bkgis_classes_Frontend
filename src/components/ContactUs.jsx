@@ -12,8 +12,8 @@ const contactCards = [{
 }, {
   icon: Phone,
   title: "Admissions Office",
-  text: "Speak directly with our team at 098267 63101",
-  href: "tel:9826763101",
+  text: "Speak directly with our team at 9203171375",
+  href: "tel:9203171375",
   action: "Call now"
 }, {
   icon: Mail,
@@ -48,8 +48,8 @@ export default function ContactUs() {
           <h1>{content("text_2", " Let us help you choose the right course. ")}</h1>
           <p>{content("text_3", " Connect with BKG CLASSES for admissions, course guidance, class schedules, and campus visits. Our team will help you with clear, practical information. ")}</p>
           <div className="hero-actions">
-            <a href={content("url_4", "tel:9826763101")} className="contact-primary-btn">
-              <Phone size={18} />{content("text_5", " Call 098267 63101 ")}</a>
+            <a href={content("url_4", "tel:9203171375")} className="contact-primary-btn">
+              <Phone size={18} />{content("text_5", " Call 9203171375 ")}</a>
             <a href={content("url_6", "https://www.google.com/maps?q=BKG+Classes+Khargone+Madhya+Pradesh")} target="_blank" rel="noopener noreferrer" className="contact-secondary-btn">
               <MapPin size={18} />{content("text_7", " Get Directions ")}</a>
           </div>
@@ -66,8 +66,8 @@ export default function ContactUs() {
       }, {
         icon: Phone,
         title: "Admissions Office",
-        text: "Speak directly with our team at 098267 63101",
-        href: "tel:9826763101",
+        text: "Speak directly with our team at 9203171375",
+        href: "tel:9203171375",
         action: "Call now"
       }, {
         icon: Mail,

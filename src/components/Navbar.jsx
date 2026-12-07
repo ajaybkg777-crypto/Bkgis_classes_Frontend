@@ -36,6 +36,12 @@ export default function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+  useEffect(()=>{
+    if(!menuOpen)return;
+    const previous=document.body.style.overflow;document.body.style.overflow='hidden';
+    const escape=event=>{if(event.key==='Escape')setMenuOpen(false);};window.addEventListener('keydown',escape);
+    return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',escape);};
+  },[menuOpen]);
   const closeMenu = () => setMenuOpen(false);
   return <header className={`navbar ${scrolled ? "scrolled" : ""}`}>
       <div className="navbar-container">
@@ -77,7 +83,7 @@ export default function Navbar() {
     <span className="navbar-talent-title"><GraduationCap size={16} aria-hidden="true"/>BKG Talent Search Exam</span>
     <div className="navbar-talent-links"><NavLink to="/talent-search" end className="navbar-talent-register" aria-label="BKG Talent Search Exam Registration" onClick={closeMenu}>Exam Registration</NavLink><NavLink to="/talent-search/login" className="navbar-talent-login" aria-label="BKG Talent Search Exam Login" onClick={closeMenu}><LogIn size={15} aria-hidden="true"/>Exam Login</NavLink></div>
   </div>
-  <a href={content("url_6", "https://wa.me/919876543210?text=Hello%20I%20want%20to%20know%20about%20admission")} target="_blank" rel="noopener noreferrer" className="enroll-btn">{content("text_7", " Enroll Now ")}<Flame size={16} />
+  <a href={content("url_6", "https://wa.me/919203171375?text=Hello%20I%20want%20to%20know%20about%20admission")} target="_blank" rel="noopener noreferrer" className="enroll-btn">{content("text_7", " Enroll Now ")}<Flame size={16} />
   </a>
 </div>
 

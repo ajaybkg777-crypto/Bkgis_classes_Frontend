@@ -345,8 +345,8 @@ export default function Homepage() {
           <h2>{content("text_53", " Start Your Success Journey ")}</h2>
           <p>{content("text_54", " Join thousands of successful students at BKG CLASSES ")}</p>
           <div className="cta-buttons">
-           <a href={content("url_55", "https://wa.me/919876543210?text=Hello%20I%20want%20to%20know%20about%20admission")} target="_blank" rel="noopener noreferrer" className="btn primary">{content("text_56", " Enroll Now ")}</a>
-            <a href={content("url_57", "tel:+919826763101")} className="btn secondary">{content("text_58", " Call Us ")}</a>
+           <a href={content("url_55", "https://wa.me/919203171375?text=Hello%20I%20want%20to%20know%20about%20admission")} target="_blank" rel="noopener noreferrer" className="btn primary">{content("text_56", " Enroll Now ")}</a>
+            <a href={content("url_57", "tel:+919203171375")} className="btn secondary">{content("text_58", " Call Us ")}</a>
           </div>
         </motion.div>
       </section>

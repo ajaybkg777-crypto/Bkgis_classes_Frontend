@@ -276,3 +276,5 @@
 @media(max-width:1250px) and (min-width:1121px){.navbar-talent{padding-left:14px}.navbar-talent-links a{font-size:11px;padding:8px 10px}.navbar-talent-title{font-size:10px}.navbar-menu .nav-link{padding-left:9px;padding-right:9px}}
 @media(max-width:380px){.mobile-talent{padding:14px}.mobile-talent-links{grid-template-columns:1fr}.mobile-menu .mobile-talent-links>a{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.navbar-talent-links a{transition:none}}
+
+@media(max-width:1120px){.mobile-menu{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}.mobile-menu a{min-height:44px}.mobile-toggle{min-width:44px;min-height:44px}}

@@ -227,7 +227,7 @@ export default function Faculty() {
           <span className="faculty-label">{content("text_22", " Need Guidance? ")}</span>
           <h2>{content("text_23", " Meet our faculty and choose the right preparation plan. ")}</h2>
         </div>
-        <a href={content("url_24", "tel:+919826763101")} className="faculty-cta-btn">
+        <a href={content("url_24", "tel:+919203171375")} className="faculty-cta-btn">
           <FaPhoneAlt />{content("text_25", " Contact Us ")}</a>
       </section>
     </main>;

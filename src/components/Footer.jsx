@@ -31,7 +31,7 @@ export default function Footer() {
             </p>
             <p>
               <FaPhoneAlt className="footer-icon" />
-              <a href={content("url_10", "tel:9826763101")}>{content("text_11", " 098267 63101 ")}</a>
+              <a href={content("url_10", "tel:9203171375")}>{content("text_11", " 9203171375 ")}</a>
             </p>
             <p>
               <FaEnvelope className="footer-icon" />

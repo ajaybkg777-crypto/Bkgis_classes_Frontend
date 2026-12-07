@@ -161,7 +161,7 @@ export default function Results() {
           <h2>{content("text_14", " Be the next topper at BKG CLASSES. ")}</h2>
           <p>{content("text_15", " Join focused batches for boards, JEE, NEET, and foundation courses. ")}</p>
         </div>
-        <a href={content("url_16", "https://wa.me/919826763101?text=Hello%20I%20want%20to%20enroll")} target="_blank" rel="noopener noreferrer" className="results-cta-btn">
+        <a href={content("url_16", "https://wa.me/919203171375?text=Hello%20I%20want%20to%20enroll")} target="_blank" rel="noopener noreferrer" className="results-cta-btn">
           <FaStar />{content("text_17", " Join Now ")}</a>
       </section>
     </main>;

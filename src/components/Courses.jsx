@@ -108,7 +108,7 @@ export default function Courses() {
                   </li>)}
               </ul>
 
-             <a href={`${content("whatsapp", "https://wa.me/919826763101")}?text=${encodeURIComponent("Hello, I want to enquire about " + course.title)}`} target="_blank" rel="noopener noreferrer" className="course-btn">{content("text_11", " Enroll Now ")}</a>
+             <a href={`${content("whatsapp", "https://wa.me/919203171375")}?text=${encodeURIComponent("Hello, I want to enquire about " + course.title)}`} target="_blank" rel="noopener noreferrer" className="course-btn">{content("text_11", " Enroll Now ")}</a>
             </motion.article>)}
         </div>
       </section>
@@ -141,7 +141,7 @@ export default function Courses() {
           <h2>{content("text_14", " Start your journey with BKG CLASSES. ")}</h2>
           <p>{content("text_15", " Talk to our team and select the best course for your goal. ")}</p>
         </div>
-        <a href={content("url_16", "tel:+919826763101")} className="courses-cta-btn">
+        <a href={content("url_16", "tel:+919203171375")} className="courses-cta-btn">
   <FaPhoneAlt />{content("text_17", " Call Us ")}</a>
       </section>
     </main>;
