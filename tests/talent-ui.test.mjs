@@ -51,9 +51,9 @@ test('Talent Search student experience: validation, multi-step review and paymen
   await t.test('unfinished student details restore after leaving and reopening the form',async()=>{
     accepting=true;render(element());await screen.findByLabelText(/Student full name/);
     fireEvent.change(screen.getByLabelText(/Student full name/),{target:{value:'Draft Student'}});
-    fireEvent.change(screen.getByLabelText('Birth day'),{target:{value:'2'}});fireEvent.change(screen.getByLabelText('Birth month'),{target:{value:'01'}});fireEvent.change(screen.getByLabelText('Birth year'),{target:{value:'2014'}});
+    fireEvent.change(screen.getByLabelText(/Date of birth/),{target:{value:'2014-01-02'}});
     const saved=JSON.parse(sessionStorage.getItem('bkg-talent-draft-v1'));cleanup();render(element());await screen.findByLabelText(/Student full name/);
-    assert.equal(screen.getByLabelText(/Student full name/).value,'Draft Student');assert.equal(screen.getByLabelText('Birth year').value,'2014');assert.equal(JSON.parse(sessionStorage.getItem('bkg-talent-draft-v1')).session.idempotencyKey,saved.session.idempotencyKey);
+    assert.equal(screen.getByLabelText(/Student full name/).value,'Draft Student');assert.equal(screen.getByLabelText(/Date of birth/).value,'2014-01-02');assert.equal(JSON.parse(sessionStorage.getItem('bkg-talent-draft-v1')).session.idempotencyKey,saved.session.idempotencyKey);
     cleanup();sessionStorage.removeItem('bkg-talent-draft-v1');
   });
   await t.test('student, father and mother sections submit in order without document uploads',async()=>{
@@ -62,11 +62,9 @@ test('Talent Search student experience: validation, multi-step review and paymen
     fireEvent.click(screen.getByRole('button',{name:'Continue'}));assert.ok(screen.getByLabelText(/Student full name/));
     const board=screen.getByRole('combobox',{name:/Board/});
     for(const name of ['CBSE','MP Board (MPBSE)','ICSE / ISC','State Board','NIOS','Other'])assert.ok([...board.options].some(option=>option.text===name));
-    const birthDay=screen.getByLabelText('Birth day'),birthMonth=screen.getByLabelText('Birth month'),birthYear=screen.getByLabelText('Birth year');
-    fireEvent.change(birthDay,{target:{value:'31'}});fireEvent.change(birthMonth,{target:{value:'04'}});fireEvent.change(birthYear,{target:{value:'2014'}});assert.equal(birthDay.checkValidity(),false);
-    fireEvent.change(birthDay,{target:{value:'29'}});fireEvent.change(birthMonth,{target:{value:'02'}});assert.equal(birthDay.checkValidity(),false);
-    fireEvent.change(birthYear,{target:{value:'2012'}});assert.equal(birthDay.checkValidity(),true);
-    fireEvent.change(birthDay,{target:{value:'2'}});fireEvent.change(birthMonth,{target:{value:'01'}});fireEvent.change(birthYear,{target:{value:'2014'}});
+    const birthDate=screen.getByLabelText(/Date of birth/);assert.equal(birthDate.type,'date');assert.equal(birthDate.autocomplete,'bday');
+    fireEvent.change(birthDate,{target:{value:'2099-01-01'}});assert.equal(birthDate.checkValidity(),false);
+    fireEvent.change(birthDate,{target:{value:'2014-01-02'}});assert.equal(birthDate.checkValidity(),true);
     const change=(label,value)=>fireEvent.change(screen.getByLabelText(label),{target:{value}});
     for(const[label,value]of [[/Student full name/,'Test Student'],[/Gender/,'Female'],[/Current class/,'1'],[/School name/,'Test School'],[/Board/,'CBSE'],[/Student mobile number/,'9826763101'],[/Student email address/,'student@example.test'],[/^State/,'Madhya Pradesh'],[/District/,'Khargone'],[/City \/ village/,'Khargone'],[/Complete address/,'Test address'],[/PIN code/,'451001']])change(label,value);
     fireEvent.click(screen.getByRole('button',{name:'Continue'}));await screen.findByLabelText(/Father's name/);assert.equal(document.activeElement,screen.getByRole('heading',{name:"Father's details"}));assert.equal(screen.queryByLabelText(/Mother's name/),null);assert.equal(screen.queryByLabelText(/Parent \/ guardian mobile number/),null);
