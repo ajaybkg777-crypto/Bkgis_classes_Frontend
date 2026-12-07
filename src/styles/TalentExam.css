@@ -75,3 +75,5 @@ main [id]{scroll-margin-top:110px}
  .talent-login-help a{overflow-wrap:anywhere}
 }
 @media(max-width:360px){.talent-birth-date-parts{gap:6px}.talent-exam-page .talent-form-grid .talent-birth-date-parts input,.talent-exam-page .talent-form-grid .talent-birth-date-parts select{padding-left:5px;padding-right:5px}}
+
+.talent-password-change>p{color:#63768a;line-height:1.8;margin-bottom:20px}.talent-password-change fieldset{border:0;margin:0;padding:0;min-width:0}.talent-password-change .talent-status-actions{justify-content:flex-end}.talent-password-change .talent-form-grid input{min-height:48px;font-size:16px}.talent-password-change .talent-muted{margin-top:14px}

@@ -34,6 +34,9 @@ test('Talent Search student experience: validation, multi-step review and paymen
     await screen.findByRole('heading',{name:'Original public website'});assert.equal(screen.queryByText(/Website updates are temporarily delayed/),null);assert.equal(screen.queryByText('Website is temporarily unavailable. Please try again.'),null);
     api.get=async()=>({data:{data:{sections:{Homepage:{text_2:'Latest published public website'}}}}});fireEvent(window,new Event('online'));await screen.findByRole('heading',{name:'Latest published public website'});assert.equal(screen.queryByText(/Website updates are temporarily delayed/),null);assert.match(localStorage.getItem('bkg-public-site-v1'),/Latest published/);cleanup();localStorage.clear();api.get=originalGet;
   });
+  await t.test('saved short registration numbers open the same private portal flow',async()=>{
+    sessionStorage.setItem('bkg-talent-latest','BKG-7M4K2P8R');render(element());await screen.findByLabelText(/Student full name/);assert.equal(screen.getByRole('link',{name:'Continue your saved registration: BKG-7M4K2P8R'}).getAttribute('href'),'/talent-search/status/BKG-7M4K2P8R');cleanup();sessionStorage.removeItem('bkg-talent-latest');
+  });
   await t.test('closed registration displays exam information and collects no student details',async()=>{
     accepting=false;render(element());await screen.findByText('Registrations are currently closed.');assert.equal(screen.queryByLabelText(/Student full name/),null);cleanup();
   });
@@ -82,6 +85,15 @@ test('Talent Search student experience: validation, multi-step review and paymen
     api.post=async()=>{throw {response:{data:{error:{message:'Registration number or password is incorrect'}}}};};fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await screen.findByRole('alert');assert.equal(screen.queryByText('Student portal opened'),null);
     api.post=async(path,body)=>{assert.equal(path,'/public/talent/login');assert.equal(body.password,'SyntheticTestPassword');return {data:{data:{registrationId:'BKG-TSE-11111111111111',accessToken:'synthetic.student.session'}}};};
     fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await screen.findByText('Student portal opened');assert.equal(service.savedToken('BKG-TSE-11111111111111'),'synthetic.student.session');cleanup();
+  });
+  await t.test('password change validates confirmation and updates the portal session without saving the new password',async()=>{
+    const {default:Status}=await server.ssrLoadModule('/src/pages/TalentStatusPage.jsx');
+    const id='BKG-7M4K2P8R',raw='a'.repeat(43),nextToken='new.synthetic.student.session';
+    api.get=async(path,options)=>({data:{data:{registration:{registrationId:id,profile:{name:'Student',fatherName:'Father',className:'1',schoolName:'School'},registrationStatus:'FORM_SUBMITTED',paymentStatus:'PAYMENT_PENDING',amountPaise:100,createdAt:new Date().toISOString()},notifications:[],paymentOnHold:true}}});
+    let writes=0;api.post=async(path,body,options)=>{writes++;assert.equal(path,'/public/talent/registrations/'+id+'/change-password');assert.equal(options.headers['X-Registration-Token'],raw);assert.equal(body.newPassword,'NewChosenPassword');return {data:{data:{accessToken:nextToken}}};};
+    render(React.createElement(MemoryRouter,{initialEntries:[{pathname:'/talent-search/status/'+id,hash:'#token='+raw,state:{initialPassword:'InitialOnlyPassword'}}]},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/status/:registrationId',element:React.createElement(Status)}))));
+    await screen.findByLabelText('Current password');fireEvent.change(screen.getByLabelText('Current password'),{target:{value:'InitialOnlyPassword'}});fireEvent.change(screen.getByLabelText('New password'),{target:{value:'NewChosenPassword'}});fireEvent.change(screen.getByLabelText('Confirm new password'),{target:{value:'DifferentPassword'}});fireEvent.click(screen.getByRole('button',{name:'Change password',exact:true}));await screen.findByText('New passwords do not match.');assert.equal(writes,0);
+    fireEvent.change(screen.getByLabelText('Confirm new password'),{target:{value:'NewChosenPassword'}});fireEvent.click(screen.getByRole('button',{name:'Change password',exact:true}));await screen.findByText('Password changed successfully. Your old password and older login sessions no longer work.');assert.equal(writes,1);assert.equal(sessionStorage.getItem('bkg-talent:'+id),nextToken);assert.equal(screen.getByLabelText('New password').value,'');assert.equal(screen.queryByRole('heading',{name:'Save your student login'}),null);assert.ok(!JSON.stringify({...sessionStorage}).includes('NewChosenPassword'));cleanup();
   });
   await t.test('password setup checks confirmation and opens the student session only after server acceptance',async()=>{
     const {default:PasswordSetup}=await server.ssrLoadModule('/src/pages/TalentPasswordSetupPage.jsx');
