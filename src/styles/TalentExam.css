@@ -69,5 +69,6 @@ main [id]{scroll-margin-top:110px}
 
 .talent-birth-date{min-width:0}.talent-birth-date input[type=date]{width:100%;min-width:0;min-height:50px;box-sizing:border-box}
 
-.talent-whatsapp-link{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
-.talent-whatsapp-link svg{flex-shrink:0;color:#128c4a}
+.talent-page a.talent-whatsapp-link{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;line-height:1.4;white-space:nowrap;width:fit-content;max-width:100%;vertical-align:middle}
+.talent-page a.talent-whatsapp-link>svg{display:block;flex:0 0 20px;width:20px;height:20px;align-self:center;margin:0;color:#128c4a}
+.talent-login-help a{display:flex;width:fit-content;margin-top:8px}
