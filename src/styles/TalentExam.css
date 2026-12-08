@@ -68,3 +68,6 @@ main [id]{scroll-margin-top:110px}
 .talent-password-change>p{color:#63768a;line-height:1.8;margin-bottom:20px}.talent-password-change fieldset{border:0;margin:0;padding:0;min-width:0}.talent-password-change .talent-status-actions{justify-content:flex-end}.talent-password-change .talent-form-grid input{min-height:48px;font-size:16px}.talent-password-change .talent-muted{margin-top:14px}
 
 .talent-birth-date{min-width:0}.talent-birth-date input[type=date]{width:100%;min-width:0;min-height:50px;box-sizing:border-box}
+
+.talent-whatsapp-link{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
+.talent-whatsapp-link svg{flex-shrink:0;color:#128c4a}
