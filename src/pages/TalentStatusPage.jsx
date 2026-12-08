@@ -2,23 +2,109 @@ import StudentPasswordChange from '../components/StudentPasswordChange';
 import ExamHelp from '../components/ExamHelp';
 import { useEffect,useState,useMemo,useRef } from 'react';
 import { Link,useLocation,useParams,useNavigate } from 'react-router-dom';
-import { CheckCircle2,Clock3,Download,RefreshCw,ShieldCheck,Copy } from 'lucide-react';
+import { CheckCircle2,ShieldCheck,Eye,EyeOff,LoaderCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { talentFeeLabel,talentPath,talentError,registrationHeaders,savedToken,rememberRegistration,openTalentCheckout,downloadTalentFile } from '../services/talent';
+
 export default function TalentStatusPage(){
-  const {registrationId}=useParams(),location=useLocation(),navigate=useNavigate();const [initialPassword,setInitialPassword]=useState(location.state?.initialPassword||''),[showPassword,setShowPassword]=useState(false);const tokenFromLink=new URLSearchParams(location.hash.slice(1)).get('token');
-  useEffect(()=>{setInitialPassword(location.state?.initialPassword||'');setShowPassword(false);},[registrationId]);
-  const [sessionOverride,setSessionOverride]=useState(null),loadSequence=useRef(0);
-  const token=useMemo(()=>(sessionOverride&&sessionOverride.registrationId===registrationId?sessionOverride.token:(/^[A-Za-z0-9_-]{43}$/.test(tokenFromLink||'')?tokenFromLink:savedToken(registrationId))),[registrationId,tokenFromLink,sessionOverride]);
+  const {registrationId}=useParams(),location=useLocation(),navigate=useNavigate();
+  const [initialPassword,setInitialPassword]=useState(''),[showPassword,setShowPassword]=useState(false);
+  const [sessionOverride,setSessionOverride]=useState(null),loadSequence=useRef(0),checkoutStarted=useRef(false),credentialsRequested=useRef('');
+  const tokenFromLink=new URLSearchParams(location.hash.slice(1)).get('token');
+  const token=useMemo(()=>(sessionOverride?.registrationId===registrationId?sessionOverride.token:(/^[A-Za-z0-9_-]{43}$/.test(tokenFromLink||'')?tokenFromLink:savedToken(registrationId))),[registrationId,tokenFromLink,sessionOverride]);
   const [paymentOnHold,setPaymentOnHold]=useState(true),[paymentMode,setPaymentMode]=useState('test');
-  const [reg,setReg]=useState(null),[notifications,setNotifications]=useState([]),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+  const [reg,setReg]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[credentialsError,setCredentialsError]=useState(''),[credentialsAttempt,setCredentialsAttempt]=useState(0);
   const path=talentPath+'/registrations/'+registrationId;
-  async function load(){const sequence=++loadSequence.current;if(!token){setError('Sign in using your registration number and password, or open your saved private registration link.');return;}try{const{data}=await api.get(path,{headers:registrationHeaders(token)});if(sequence!==loadSequence.current)return;setReg(data.data.registration);setPaymentOnHold(data.data.paymentOnHold!==false);setPaymentMode(data.data.paymentMode||'test');setNotifications(data.data.notifications);setError('');}catch(e){if(sequence===loadSequence.current)setError(talentError(e));}}
-  useEffect(()=>{if(token)rememberRegistration(registrationId,token);load();const interval=setInterval(load,10000);window.addEventListener('focus',load);return()=>{clearInterval(interval);window.removeEventListener('focus',load);};},[registrationId,token]);
-  async function reconcile(){setBusy(true);setNotice('');try{const{data}=await api.post(path+'/reconcile',{}, {headers:registrationHeaders(token)});setReg(data.data.registration);setNotice(data.data.registration.paymentStatus==='PAYMENT_PENDING'?'Payment confirmation is pending. Check again shortly before retrying.':'Payment status updated from the gateway.');await load();}catch(e){setError(talentError(e));}finally{setBusy(false);}}
-  async function receipt(){setBusy(true);try{await downloadTalentFile(path+'/receipt',registrationId+'-receipt.pdf',token);}catch{setError('The receipt could not be downloaded. Check the verified payment status and retry.');}finally{setBusy(false);}}
-  async function copyLink(){try{await navigator.clipboard.writeText(window.location.origin+(/^[A-Za-z0-9_-]{43}$/.test(token)?'/talent-search/status/'+registrationId+'#token='+token:'/talent-search/login'));setNotice(/^[A-Za-z0-9_-]{43}$/.test(token)?'Private resume link copied. Keep it safe and share it only with the student or guardian.':'Student login link copied. Sign in using your registration number and current password.');}catch{setNotice('Keep the full private link in your browser address bar to return to this registration.');}}
-  const fee=talentFeeLabel(reg?.amountPaise);
   const confirmed=reg?.registrationStatus==='REGISTRATION_CONFIRMED'&&reg?.paymentStatus==='PAYMENT_SUCCESS';
-  return <div className="talent-page"><div className="talent-container talent-status"><Link to="/talent-search/login">Student login</Link> | <Link to="/talent-search">← Examination details</Link>{error&&<p className="talent-alert" role="alert">{error}</p>}{notice&&<p className="talent-notice" role="status">{notice}</p>}{!reg&&!error&&<p role="status">Loading your registration...</p>}{reg&&<>{initialPassword&&<section className="talent-card"><h2>Save your student login</h2><p>Registration number: <strong>{registrationId}</strong></p><label>Your unique password<input readOnly type={showPassword?'text':'password'} value={initialPassword}/></label><div className="talent-status-actions"><button className="talent-button outline" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide password':'Show password'}</button><button className="talent-button outline" onClick={async()=>{try{await navigator.clipboard.writeText(initialPassword);setNotice('Password copied. Keep it private.');}catch{setShowPassword(true);}}}>Copy password</button><button className="talent-button outline" onClick={()=>{setInitialPassword('');navigate(location.pathname+location.hash,{replace:true,state:null});}}>I have saved my password</button></div><p>Use Student login to return from another device. Your password is shown here after registration; email delivery depends on the configured email service.</p></section>}<section className="talent-card talent-confirmation"><div className={'talent-status-icon '+(confirmed?'success':'')}>{confirmed?<CheckCircle2 size={42}/>:<Clock3 size={42}/>}</div><span className="talent-eyebrow">BKG TALENT SEARCH EXAMINATION</span><h1>{confirmed?'Your registration is confirmed.':reg.paymentStatus==='PAYMENT_REFUNDED'?'Payment has been refunded.':'Your registration is saved.'}</h1><p>{confirmed?`Your ${fee} payment has been verified. Download and keep your registration receipt.`:reg.paymentStatus==='PAYMENT_REFUNDED'?'Contact the BKG CLASSES office about your registration and refund.':'Keep your Registration ID and private resume link. Complete payment to confirm your registration.'}</p>{paymentOnHold&&!confirmed&&<p className="talent-notice">Online payments are currently on hold. Keep your private registration link and check the BKG CLASSES updates.</p>}{!paymentOnHold&&paymentMode==='test'&&<p className="talent-notice">Razorpay TEST MODE: no real money will be charged. Use only Razorpay test payment details.</p>}<strong className="talent-registration-id">{registrationId}</strong><div className="talent-status-pills"><span>Registration: {reg.registrationStatus.replaceAll('_',' ')}</span><span>Payment: {reg.paymentStatus.replaceAll('_',' ')}</span></div><div className="talent-status-actions">{confirmed?<button className="talent-button primary" disabled={busy} onClick={receipt}><Download size={18}/>Download PDF receipt</button>:reg.paymentStatus!=='PAYMENT_REFUNDED'&&!paymentOnHold&&<button className="talent-button primary" disabled={busy} onClick={()=>openTalentCheckout(reg,token,{onVerified:next=>{setReg(next);load();},onMessage:setNotice,onBusy:setBusy})}>Pay {fee} securely</button>}{confirmed&&<button className="talent-button outline" disabled={busy} onClick={async()=>{setBusy(true);try{await downloadTalentFile(path+'/admit-card',registrationId+'-admit-card.pdf',token);}catch(e){setError('Your admit card is not available yet. BKG CLASSES will publish it after centre and roll number assignment.');}finally{setBusy(false);}}}><Download size={18}/>Download admit card</button>}<button className="talent-button outline" disabled={busy} onClick={reconcile}><RefreshCw size={17}/>Check payment status</button><button className="talent-button outline" disabled={busy} onClick={copyLink}><Copy size={17}/>{/^[A-Za-z0-9_-]{43}$/.test(token)?'Copy private resume link':'Copy student login link'}</button></div><p className="talent-muted"><ShieldCheck size={15}/> Confirmation is based on server-verified payment, including gateway webhooks. A checkout popup alone does not confirm registration.</p></section><section className="talent-card"><h2>Student login email</h2><p>{reg.passwordChanged?'Use your current password to sign in. Passwords from earlier emails no longer work after you change your password.':notifications.find(n=>n.purpose==='credentials')?.status==='provider_accepted'?'The email provider accepted your login email. Check your registered inbox and spam folder.':notifications.find(n=>n.purpose==='credentials')?.status==='not_configured'?'Email delivery is awaiting BKG CLASSES configuration. Keep the password shown after registration.':'Check the login credentials shown after registration. BKG CLASSES can check or retry your login email.'}</p><Link to="/talent-search/login">Open student login</Link></section><section className="talent-card"><h2>Registration details</h2><dl className="talent-review">{[['Student name',reg.profile.name],["Father's name",reg.profile.fatherName],['Class',reg.profile.className],['School',reg.profile.schoolName],['Registration fee',fee],['Registered on',new Date(reg.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'],['Payment transaction ID',reg.payment?.transactionId||'Not yet confirmed'],['Payment method',reg.payment?.method||'—']].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section><StudentPasswordChange key={registrationId} registrationId={registrationId} token={token} onChanged={nextToken=>{loadSequence.current++;rememberRegistration(registrationId,nextToken);setSessionOverride({registrationId,token:nextToken});setInitialPassword('');setShowPassword(false);setReg(previous=>({...previous,passwordChanged:true}));setNotice('Password changed successfully. Your old password and older login sessions no longer work.');navigate(location.pathname,{replace:true,state:null});}}/></>}<ExamHelp/></div></div>;
+  const changingPassword=confirmed&&new URLSearchParams(location.search).get('view')==='change-password';
+  const fee=talentFeeLabel(reg?.amountPaise);
+
+  useEffect(()=>{setInitialPassword('');setShowPassword(false);setReg(null);checkoutStarted.current=false;credentialsRequested.current='';},[registrationId]);
+  async function load(){
+    const sequence=++loadSequence.current;
+    if(!token){setError('Open your saved payment link or sign in using your student login details.');return;}
+    try{const{data}=await api.get(path,{headers:registrationHeaders(token)});if(sequence!==loadSequence.current)return;setReg(data.data.registration);setPaymentOnHold(data.data.paymentOnHold!==false);setPaymentMode(data.data.paymentMode||'test');setError('');}
+    catch(e){if(sequence===loadSequence.current)setError(talentError(e));}
+  }
+  useEffect(()=>{
+    if(token)rememberRegistration(registrationId,token);load();
+    const interval=setInterval(load,10000);window.addEventListener('focus',load);
+    return()=>{loadSequence.current++;clearInterval(interval);window.removeEventListener('focus',load);};
+  },[registrationId,token]);
+
+  function pay(){
+    setNotice('');setError('');
+    return openTalentCheckout(reg,token,{onVerified:next=>{setReg(next);load();},onMessage:setNotice,onBusy:setBusy});
+  }
+  useEffect(()=>{
+    if(!reg||confirmed||paymentOnHold||reg.paymentStatus==='PAYMENT_REFUNDED'||!location.state?.startPayment||checkoutStarted.current)return;
+    checkoutStarted.current=true;
+    // Consume the intent once: cancellation or refresh must never reopen a payment modal.
+    navigate(location.pathname+location.hash,{replace:true,state:null});pay();
+  },[reg,confirmed,paymentOnHold,location.state?.startPayment,token]);
+
+  useEffect(()=>{
+    if(!confirmed||changingPassword||!token||!/^[A-Za-z0-9_-]{43}$/.test(token)||reg?.passwordChanged)return;
+    const key=registrationId+':'+token+':'+credentialsAttempt;if(credentialsRequested.current===key)return;credentialsRequested.current=key;
+    let active=true;setCredentialsError('');
+    api.post(path+'/credentials',{}, {headers:registrationHeaders(token)}).then(({data})=>{
+      if(active)setInitialPassword(data.data.credentials?.password||'');
+    }).catch(()=>{if(active)setCredentialsError('Payment is confirmed. Please retry loading your login details.');});
+    return()=>{active=false;if(credentialsRequested.current===key)credentialsRequested.current='';};
+  },[confirmed,changingPassword,registrationId,token,reg?.passwordChanged,credentialsAttempt]);
+
+  async function reconcile(){
+    setBusy(true);setNotice('');setError('');
+    try{const{data}=await api.post(path+'/reconcile',{}, {headers:registrationHeaders(token)});setReg(data.data.registration);if(data.data.registration.paymentStatus!=='PAYMENT_SUCCESS')setNotice('Payment confirmation is pending. Check again before retrying payment.');await load();}
+    catch(e){setError(talentError(e));}finally{setBusy(false);}
+  }
+  async function download(kind){
+    setBusy(true);setError('');
+    try{await downloadTalentFile(path+'/'+kind,registrationId+'-'+kind+'.pdf',token);}
+    catch{setError(kind==='admit-card'?'Your admit card will be available after BKG CLASSES releases it.':'Your receipt could not be downloaded. Please try again.');}
+    finally{setBusy(false);}
+  }
+  async function copyLogin(){
+    try{await navigator.clipboard.writeText('Registration number: '+registrationId+'\nPassword: '+initialPassword);setNotice('Login details copied. Keep them private.');}
+    catch{setShowPassword(true);setNotice('Save the login details shown below.');}
+  }
+  function passwordChanged(nextToken){
+    loadSequence.current++;rememberRegistration(registrationId,nextToken);setSessionOverride({registrationId,token:nextToken});
+    setInitialPassword('');setShowPassword(false);setReg(previous=>({...previous,passwordChanged:true}));
+    setNotice('Password changed successfully. Your old password and older login sessions no longer work.');navigate(location.pathname,{replace:true,state:null});
+  }
+
+  return <div className="talent-page"><main className="talent-container talent-status talent-checkout-page">
+    {error&&<p className="talent-alert" role="alert">{error}</p>}
+    {notice&&<p className="talent-notice" role="status">{notice}</p>}
+    {!reg&&!error&&<p role="status">Preparing your secure payment...</p>}
+    {reg&&(changingPassword?<>
+      <Link className="talent-back-link" to={location.pathname+location.hash}>Back to confirmation</Link>
+      <StudentPasswordChange key={registrationId} registrationId={registrationId} token={token} onChanged={passwordChanged}/>
+    </>:confirmed?<section className="talent-card talent-payment-confirmed">
+      <div className="talent-status-icon success"><CheckCircle2 size={40} aria-hidden="true"/></div>
+      <span className="talent-eyebrow">BKG TALENT SEARCH EXAMINATION</span>
+      <h1>Registration confirmed</h1><p>Your payment of {fee} was successful.</p>
+      <div className="talent-confirmed-login"><div className="talent-confirmed-number"><span>Registration number</span><strong>{registrationId}</strong></div>
+        {initialPassword?<div><label htmlFor="confirmed-password">Your password</label><div className="talent-confirmed-password"><input id="confirmed-password" readOnly autoComplete="off" type={showPassword?'text':'password'} value={initialPassword}/><button type="button" aria-label={showPassword?'Hide password':'Show password'} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>:<p>Use the password from your confirmation email or your current student password.</p>}
+      </div>
+      {credentialsError&&<p className="talent-alert" role="alert">{credentialsError} <button type="button" onClick={()=>setCredentialsAttempt(value=>value+1)}>Retry login details</button></p>}
+      <div className="talent-confirmed-actions">{initialPassword&&<button type="button" className="talent-button outline" onClick={copyLogin}>Copy login details</button>}<Link className="talent-button primary" to="/talent-search/login">Student login</Link></div>
+      <Link className="talent-change-password-link" to={location.pathname+'?view=change-password'+location.hash}>Change your password</Link>
+      <div className="talent-confirmed-downloads"><button type="button" disabled={busy} onClick={()=>download('receipt')}>Download receipt</button><button type="button" disabled={busy} onClick={()=>download('admit-card')}>Admit card</button></div>
+    </section>:<section className="talent-card talent-payment-step">
+      <div className="talent-status-icon"><ShieldCheck size={40} aria-hidden="true"/></div><span className="talent-eyebrow">BKG TALENT SEARCH EXAMINATION</span>
+      <h1>{reg.paymentStatus==='PAYMENT_REFUNDED'?'Payment refunded':'Complete your payment'}</h1>
+      <p>{reg.paymentStatus==='PAYMENT_REFUNDED'?'Please contact BKG CLASSES about your refund.':'Your registration number and password will be provided after successful payment.'}</p>
+      {reg.paymentStatus!=='PAYMENT_REFUNDED'&&<><div className="talent-checkout-amount"><span>Registration fee</span><strong>{fee}</strong></div>
+        {paymentOnHold?<p className="talent-notice">Online payment is temporarily paused. Your form details are saved.</p>:<>
+          {paymentMode==='test'&&<p className="talent-notice">TEST MODE: no real money will be charged.</p>}
+          <button type="button" className="talent-button primary" disabled={busy} onClick={pay}>{busy?<><LoaderCircle size={18} aria-hidden="true"/>Opening secure checkout...</>:'Pay '+fee+' securely'}</button>
+          <button type="button" className="talent-payment-refresh" disabled={busy} onClick={reconcile}>Check payment status</button>
+        </>}
+      </>}
+      <Link className="talent-back-link" to="/talent-search">Examination details</Link>
+    </section>)}
+    {(!confirmed||changingPassword)&&<ExamHelp/>}
+  </main></div>;
 }
