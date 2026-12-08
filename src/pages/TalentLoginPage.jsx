@@ -1,12 +1,12 @@
 import { FaWhatsapp } from 'react-icons/fa';
 import { useState } from 'react';
-import { Link,useNavigate } from 'react-router-dom';
+import { Link,useNavigate,useLocation } from 'react-router-dom';
 import { GraduationCap,TicketCheck,ShieldCheck,Eye,EyeOff,KeyRound,UserRound,LoaderCircle,LifeBuoy } from 'lucide-react';
 import { api } from '../services/api';
 import { talentPath,talentError,rememberRegistration } from '../services/talent';
 export default function TalentLoginPage(){
-  const navigate=useNavigate(),[registrationId,setRegistrationId]=useState(''),[password,setPassword]=useState(''),[showPassword,setShowPassword]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  async function login(e){e.preventDefault();setBusy(true);setError('');try{const {data}=await api.post(talentPath+'/login',{registrationId:registrationId.trim().toUpperCase(),password});rememberRegistration(data.data.registrationId,data.data.accessToken);setPassword('');navigate('/talent-search/status/'+data.data.registrationId,{replace:true});}catch(e){setError(talentError(e));}finally{setBusy(false);}}
+  const navigate=useNavigate(),location=useLocation(),[registrationId,setRegistrationId]=useState(''),[password,setPassword]=useState(''),[showPassword,setShowPassword]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  async function login(e){e.preventDefault();setBusy(true);setError('');try{const {data}=await api.post(talentPath+'/login',{registrationId:registrationId.trim().toUpperCase(),password});rememberRegistration(data.data.registrationId,data.data.accessToken);setPassword('');navigate('/talent-search/status/'+data.data.registrationId+(new URLSearchParams(location.search).get('next')==='change-password'?'?view=change-password':''),{replace:true});}catch(e){setError(talentError(e));}finally{setBusy(false);}}
   return <div className="talent-page talent-login-page"><div className="talent-container">
     <Link className="talent-login-back" to="/talent-search">Examination details and registration</Link>
     <div className="talent-login-shell">

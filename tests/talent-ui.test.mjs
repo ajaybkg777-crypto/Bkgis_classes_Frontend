@@ -10,7 +10,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
   window.scrollTo=()=>{};
   window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
   const server=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});t.after(async()=>{await server.close();dom.window.close();});
-  const React=await import('react'),{MemoryRouter,Routes,Route}=await import('react-router-dom');
+  const React=await import('react'),{MemoryRouter,Routes,Route,useLocation}=await import('react-router-dom');
   const{render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
   const{default:Registration}=await server.ssrLoadModule('/src/pages/TalentRegistrationPage.jsx');
   const{api}=await server.ssrLoadModule('/src/services/api.js');
@@ -90,6 +90,17 @@ test('Talent Search student experience: validation, multi-step review and paymen
     api.post=async()=>{throw {response:{data:{error:{message:'Registration number or password is incorrect'}}}};};fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await screen.findByRole('alert');assert.equal(screen.queryByText('Student portal opened'),null);
     api.post=async(path,body)=>{assert.equal(path,'/public/talent/login');assert.equal(body.password,'SyntheticTestPassword');return {data:{data:{registrationId:'BKG-TSE-11111111111111',accessToken:'synthetic.student.session'}}};};
     fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await screen.findByText('Student portal opened');assert.equal(service.savedToken('BKG-TSE-11111111111111'),'synthetic.student.session');cleanup();
+  });
+  await t.test('email password-change link opens the password form after login and arbitrary redirects are ignored',async()=>{
+    const {default:Login}=await server.ssrLoadModule('/src/pages/TalentLoginPage.jsx');
+    function Destination(){const location=useLocation();return React.createElement('p',null,'Destination: '+location.pathname+location.search);}
+    const id='BKG-7M4K2P8R';
+    for(const [query,suffix]of [['change-password','?view=change-password'],['https%3A%2F%2Fevil.example','']]){
+      api.post=async path=>{assert.equal(path,'/public/talent/login');return {data:{data:{registrationId:id,accessToken:'synthetic.student.session'}}};};
+      render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/login?next='+query]},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/login',element:React.createElement(Login)}),React.createElement(Route,{path:'/talent-search/status/:registrationId',element:React.createElement(Destination)}))));
+      fireEvent.change(screen.getByLabelText('Registration number'),{target:{value:id}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'SyntheticPassword'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+      await screen.findByText('Destination: /talent-search/status/'+id+suffix);cleanup();
+    }
   });
   await t.test('newly submitted forms open checkout once and reveal no login details before verified payment',async()=>{
     const {default:Status}=await server.ssrLoadModule('/src/pages/TalentStatusPage.jsx');const id='BKG-7M4K2P8R',token='a'.repeat(43);let opens=0;
