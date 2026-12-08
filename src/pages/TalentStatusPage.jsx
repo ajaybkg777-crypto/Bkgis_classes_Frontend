@@ -15,7 +15,8 @@ export default function TalentStatusPage(){
   const [paymentOnHold,setPaymentOnHold]=useState(true),[paymentMode,setPaymentMode]=useState('test');
   const [reg,setReg]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[credentialsError,setCredentialsError]=useState(''),[credentialsAttempt,setCredentialsAttempt]=useState(0);
   const path=talentPath+'/registrations/'+registrationId;
-  const confirmed=reg?.registrationStatus==='REGISTRATION_CONFIRMED'&&reg?.paymentStatus==='PAYMENT_SUCCESS';
+  const registrationLoaded=reg?.registrationId===registrationId;
+  const confirmed=registrationLoaded&&reg?.registrationStatus==='REGISTRATION_CONFIRMED'&&reg?.paymentStatus==='PAYMENT_SUCCESS';
   const changingPassword=confirmed&&new URLSearchParams(location.search).get('view')==='change-password';
   const fee=talentFeeLabel(reg?.amountPaise);
 
@@ -37,7 +38,7 @@ export default function TalentStatusPage(){
     return openTalentCheckout(reg,token,{onVerified:next=>{setReg(next);load();},onMessage:setNotice,onBusy:setBusy});
   }
   useEffect(()=>{
-    if(!reg||confirmed||paymentOnHold||reg.paymentStatus==='PAYMENT_REFUNDED'||!location.state?.startPayment||checkoutStarted.current)return;
+    if(!registrationLoaded||confirmed||paymentOnHold||reg.paymentStatus==='PAYMENT_REFUNDED'||!location.state?.startPayment||checkoutStarted.current)return;
     checkoutStarted.current=true;
     // Consume the intent once: cancellation or refresh must never reopen a payment modal.
     navigate(location.pathname+location.hash,{replace:true,state:null});pay();
@@ -77,8 +78,8 @@ export default function TalentStatusPage(){
   return <div className="talent-page"><main className="talent-container talent-status talent-checkout-page">
     {error&&<p className="talent-alert" role="alert">{error}</p>}
     {notice&&<p className="talent-notice" role="status">{notice}</p>}
-    {!reg&&!error&&<p role="status">Preparing your secure payment...</p>}
-    {reg&&(changingPassword?<>
+    {!registrationLoaded&&!error&&<p role="status">Preparing your secure payment...</p>}
+    {registrationLoaded&&(changingPassword?<>
       <Link className="talent-back-link" to={location.pathname+location.hash}>Back to confirmation</Link>
       <StudentPasswordChange key={registrationId} registrationId={registrationId} token={token} onChanged={passwordChanged}/>
     </>:confirmed?<section className="talent-card talent-payment-confirmed">
