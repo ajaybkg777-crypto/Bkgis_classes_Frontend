@@ -25,6 +25,11 @@ test('Talent Search student experience: validation, multi-step review and paymen
     render(element());await screen.findByLabelText(/Student full name/);
     assert.ok(screen.getAllByText(service.talentFeeLabel(100),{exact:true}).length>=2);
     assert.equal(screen.queryByText(/100 registration fee/),null);
+    assert.ok(screen.getByRole('heading',{name:'Syllabus & paper pattern'}));
+    assert.equal(screen.getAllByText('To be announced by BKG CLASSES.').length,2);
+    assert.ok(screen.getByText('To be announced',{exact:true}));
+    assert.ok(screen.getAllByText('Secure online payment',{exact:true}).length>=1);
+    assert.equal(screen.queryByText('Payment on hold',{exact:true}),null);
     cleanup();
   });
   await t.test('public pages render immediately and transient errors recover without a reconnect popup',async()=>{
