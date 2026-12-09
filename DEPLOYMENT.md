@@ -174,3 +174,10 @@ Confirmation provides Student login, receipt/admit-card downloads and a separate
 The canonical QR destination is https://bkgclasses.in/talent-search. Safe read retries share the bounded backend readiness check rather than immediately repeating into a cold service. The registration settings loader automatically retries startup/network/invalid-response failures with backoff, coalesces focus/online refreshes, cancels on unmount and preserves the 30-second successful refresh interval. No persistent cache or assumed open-registration/fee state is used. Registration and payment writes are never automatically retried.
 
 The first 90 seconds of settings recovery show a preparing-form message. After a sustained outage the page discloses the delay and continues automatically retrying, with a manual option. Render Free can still take time to wake; this release does not promise instant startup or guaranteed uptime. HTML loading pages and incomplete settings payloads cannot open or close the form.
+
+
+### Class 11/12 examination subject
+
+New Class 11 and 12 registrations require an Exam subject selection: Biology or Mathematics. The public form uses the same native select UI as Gender, retains the choice between Classes 11 and 12, clears it when switching to a lower class, shows it in review and preserves it in the two-hour session draft. Backend validation independently rejects missing/invalid senior-class subjects and clears stale subjects for junior classes.
+
+The subject is saved in profile.subject. Admin registration and offline-exam tables expose it, provide exact subject filters and allow it to be corrected through the existing versioned/audited profile editor. Student exports append Exam Subject in column AE, preserving all existing financial/date columns. Receipts and offline printable/admit-card documents include the subject when present. Existing records are not assigned a guessed subject; missing historical senior subjects are marked Subject not provided in admin and can be entered after contacting the student. Existing payment and credential flows remain usable.

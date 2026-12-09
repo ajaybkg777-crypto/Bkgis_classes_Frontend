@@ -34,6 +34,16 @@ test('Talent Search student experience: validation, multi-step review and paymen
     assert.deepEqual(classOptions,['4','5','6','7','8','9','10','11','12']);
     cleanup();
   });
+  await t.test('Classes 11 and 12 show a required Biology/Mathematics select and changing to a lower class clears it',async()=>{
+    render(element());await screen.findByLabelText(/Student full name/);const currentClass=screen.getByLabelText(/Current class/);
+    assert.equal(screen.queryByLabelText(/Exam subject/),null);
+    fireEvent.change(currentClass,{target:{value:'11'}});const subject=screen.getByLabelText(/Exam subject/);assert.equal(subject.tagName,'SELECT');assert.equal(subject.required,true);assert.equal(subject.checkValidity(),false);
+    assert.deepEqual([...subject.options].map(option=>option.value),['','Biology','Mathematics']);
+    fireEvent.change(subject,{target:{value:'Biology'}});assert.equal(subject.checkValidity(),true);assert.equal(JSON.parse(sessionStorage.getItem('bkg-talent-draft-v1')).form.subject,'Biology');
+    fireEvent.change(currentClass,{target:{value:'12'}});assert.equal(screen.getByLabelText(/Exam subject/).value,'Biology');
+    fireEvent.change(currentClass,{target:{value:'10'}});assert.equal(screen.queryByLabelText(/Exam subject/),null);
+    fireEvent.change(currentClass,{target:{value:'12'}});assert.equal(screen.getByLabelText(/Exam subject/).value,'');cleanup();sessionStorage.removeItem('bkg-talent-draft-v1');
+  });
   await t.test('public pages render immediately and transient errors recover without a reconnect popup',async()=>{
     const {ContentProvider,useContent}=await server.ssrLoadModule('/src/content/ContentProvider.jsx');
     function PublicPage(){const content=useContent('Homepage');return React.createElement('h1',null,content('text_2','Original public website'));}
