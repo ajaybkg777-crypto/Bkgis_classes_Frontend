@@ -15,4 +15,4 @@ export const backendConnection=createBackendConnection({probe:async timeout=>{
   return response.data?.data?.status==='ready';
 }});
 installBackendGate(api,backendConnection);
-installColdStartRecovery(api);
+installColdStartRecovery(api,{connection:backendConnection});

@@ -167,3 +167,10 @@ New records use credentialsAfterPayment. Password hashes and encrypted initial m
 The original private checkout session may retrieve the initial password through the protected, origin-checked POST credentials endpoint after successful payment. A separate encrypted display copy expires 30 minutes after capture; background cleanup removes expired copies. Email provider acceptance still removes the email credential ciphertext. Password reset/change removes both encrypted copies and invalidates older sessions. Ordinary student JWT sessions cannot retrieve the original checkout password.
 
 Confirmation provides Student login, receipt/admit-card downloads and a separate view=change-password link. Password edits remain authenticated and require the current password; no payment is inferred from a browser callback alone. Existing saved fees, verified payments and private links are preserved.
+
+
+### QR registration startup recovery
+
+The canonical QR destination is https://bkgclasses.in/talent-search. Safe read retries share the bounded backend readiness check rather than immediately repeating into a cold service. The registration settings loader automatically retries startup/network/invalid-response failures with backoff, coalesces focus/online refreshes, cancels on unmount and preserves the 30-second successful refresh interval. No persistent cache or assumed open-registration/fee state is used. Registration and payment writes are never automatically retried.
+
+The first 90 seconds of settings recovery show a preparing-form message. After a sustained outage the page discloses the delay and continues automatically retrying, with a manual option. Render Free can still take time to wake; this release does not promise instant startup or guaranteed uptime. HTML loading pages and incomplete settings payloads cannot open or close the form.
