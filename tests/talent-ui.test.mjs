@@ -52,7 +52,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
     api.get=async()=>({data:{data:{sections:{Homepage:{text_2:'Latest published public website'}}}}});fireEvent(window,new Event('online'));await screen.findByRole('heading',{name:'Latest published public website'});assert.equal(screen.queryByText(/Website updates are temporarily delayed/),null);assert.match(localStorage.getItem('bkg-public-site-v1'),/Latest published/);cleanup();localStorage.clear();api.get=originalGet;
   });
   await t.test('saved short registration numbers open the same private portal flow',async()=>{
-    sessionStorage.setItem('bkg-talent-latest','BKG-7M4K2P8R');render(element());await screen.findByLabelText(/Student full name/);assert.equal(screen.getByRole('link',{name:'Continue your saved payment'}).getAttribute('href'),'/talent-search/status/BKG-7M4K2P8R');cleanup();sessionStorage.removeItem('bkg-talent-latest');
+    for(const id of ['BKG-000001','BKG-7M4K2P8R']){assert.equal(service.validRegistrationId(id),true);sessionStorage.setItem('bkg-talent-latest',id);render(element());await screen.findByLabelText(/Student full name/);assert.equal(screen.getByRole('link',{name:'Continue your saved payment'}).getAttribute('href'),'/talent-search/status/'+id);cleanup();sessionStorage.removeItem('bkg-talent-latest');}assert.equal(service.validRegistrationId('BKG-000000'),false);
   });
   await t.test('closed registration displays exam information and collects no student details',async()=>{
     accepting=false;render(element());await screen.findByText('Registrations are currently closed.');assert.equal(screen.queryByLabelText(/Student full name/),null);cleanup();

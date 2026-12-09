@@ -21,4 +21,4 @@ export async function downloadTalentFile(path,filename,token){const {data}=await
 
 export function talentFeeLabel(paise){return Number.isSafeInteger(paise)&&paise>=100?'\u20b9'+(paise/100).toLocaleString('en-IN',{minimumFractionDigits:paise%100?2:0,maximumFractionDigits:2}):'\u2014';}
 
-export const validRegistrationId=value=>typeof value==='string'&&/^(?:BKG-[A-HJ-NP-Z2-9]{8}|BKG-TSE-[A-F0-9]{14})$/.test(value);
+export const validRegistrationId=value=>typeof value==='string'&&/^(?:BKG-(?:[A-HJ-NP-Z2-9]{8}|(?!0+$)\d{6,12})|BKG-TSE-[A-F0-9]{14})$/.test(value);
