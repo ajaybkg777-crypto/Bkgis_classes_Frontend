@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPublicContentSync} from '../src/services/publicContentSync.js';
 function harness(fetchContent){
- let next=0;const jobs=new Map(),warnings=[],contents=[];
- const sync=createPublicContentSync({fetchContent,onContent:data=>contents.push(data),onUnavailable:status=>warnings.push(status),now:()=>0,schedule:(fn,delay)=>{jobs.set(++next,{fn,delay});return next;},cancel:id=>jobs.delete(id)});
- return {sync,jobs,warnings,contents,async retry(){const [id,job]=jobs.entries().next().value;jobs.delete(id);await job.fn();}};
+ let next=0,clock=0;const jobs=new Map(),warnings=[],contents=[];
+ const sync=createPublicContentSync({fetchContent,onContent:data=>contents.push(data),onUnavailable:status=>warnings.push(status),now:()=>clock,schedule:(fn,delay)=>{jobs.set(++next,{fn,delay});return next;},cancel:id=>jobs.delete(id)});
+ return {sync,jobs,warnings,contents,advance:ms=>{clock+=ms;},async retry(){const [id,job]=jobs.entries().next().value;jobs.delete(id);await job.fn();}};
 }
 test('temporary failures retry quietly; sustained failure is disclosed and clears on recovery',async()=>{
- let attempts=0;const h=harness(async()=>{if(++attempts<=3)throw new Error('offline');return {Homepage:{text:'Recovered'}};});
+ let attempts=0;const h=harness(async()=>{if(++attempts<=4)throw new Error('offline');return {Homepage:{text:'Recovered'}};});
  await h.sync.refresh(true);assert.deepEqual(h.warnings,[]);assert.equal([...h.jobs.values()][0].delay,1500);
  await h.retry();assert.deepEqual(h.warnings,[]);assert.equal([...h.jobs.values()][0].delay,5000);
- await h.retry();assert.deepEqual(h.warnings,[true]);await h.retry();assert.deepEqual(h.warnings,[true,false]);assert.equal(h.contents.length,1);assert.equal([...h.jobs.values()][0].delay,60000);h.sync.dispose();assert.equal(h.jobs.size,0);
+ await h.retry();assert.deepEqual(h.warnings,[]);h.advance(90000);await h.retry();assert.deepEqual(h.warnings,[true]);await h.retry();assert.deepEqual(h.warnings,[true,false]);assert.equal(h.contents.length,1);assert.equal([...h.jobs.values()][0].delay,60000);h.sync.dispose();assert.equal(h.jobs.size,0);
 });
 test('focus storms never overlap reads and disposal aborts a slow request',async()=>{
  let complete,calls=0,signal;const h=harness(options=>{calls++;signal=options.signal;assert.equal(options.timeout,45000);return new Promise(resolve=>{complete=resolve;});});
