@@ -1,5 +1,3 @@
-import { createBackendConnection,installBackendGate } from './backendConnection';
-import { installColdStartRecovery } from './coldStartRecovery';
 import axios from 'axios';
 
 export const api = axios.create({
@@ -9,10 +7,8 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-const readiness=axios.create({baseURL:api.defaults.baseURL,withCredentials:true});
-export const backendConnection=createBackendConnection({probe:async timeout=>{
-  const response=await readiness.get('/ready',{timeout,headers:{'Cache-Control':'no-cache'}});
-  return response.data?.data?.status==='ready';
-}});
-installBackendGate(api,backendConnection);
-installColdStartRecovery(api,{connection:backendConnection});
+// Reject hosting error pages without probing readiness or replaying requests.
+api.interceptors.response.use(response=>{
+  if(/text\/html/i.test(response.headers?.['content-type']||''))throw Object.assign(new Error('The API returned an unexpected page. Please try again.'),{code:'INVALID_API_RESPONSE'});
+  return response;
+});

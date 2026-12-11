@@ -1,4 +1,3 @@
-import ConnectionStatus from './components/ConnectionStatus';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
@@ -15,4 +14,4 @@ import './styles/ContactUs.css';
 import './styles/Faculty.css';
 
 // The original App already includes BrowserRouter.
-createRoot(document.getElementById('root')).render(<ContentProvider><App /><ConnectionStatus/></ContentProvider>);
+createRoot(document.getElementById('root')).render(<ContentProvider><App /></ContentProvider>);
