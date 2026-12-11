@@ -92,7 +92,7 @@ export default function TalentStatusPage(){
       {credentialsError&&<p className="talent-alert" role="alert">{credentialsError} <button type="button" onClick={()=>setCredentialsAttempt(value=>value+1)}>Retry login details</button></p>}
       <div className="talent-confirmed-actions">{initialPassword&&<button type="button" className="talent-button outline" onClick={copyLogin}>Copy login details</button>}<Link className="talent-button primary" to="/talent-search/login">Student login</Link></div>
       <Link className="talent-change-password-link" to={location.pathname+'?view=change-password'+location.hash}>Change your password</Link>
-      <div className="talent-confirmed-downloads"><button type="button" disabled={busy} onClick={()=>download('receipt')}>Download receipt</button><button type="button" disabled={busy} onClick={()=>download('admit-card')}>Admit card</button></div>
+      <div className="talent-confirmed-downloads"><button type="button" disabled={busy} onClick={()=>download('receipt')}>Download receipt</button><button type="button" disabled={busy} onClick={()=>download('admit-card')}>Download admit card (PDF)</button></div>
     </section>:<section className="talent-card talent-payment-step">
       <div className="talent-status-icon"><ShieldCheck size={40} aria-hidden="true"/></div><span className="talent-eyebrow">BKG TALENT SEARCH EXAMINATION</span>
       <h1>{reg.paymentStatus==='PAYMENT_REFUNDED'?'Payment refunded':'Complete your payment'}</h1>
