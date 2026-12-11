@@ -24,7 +24,7 @@ export default function TalentStatusPage(){
   async function load(){
     const sequence=++loadSequence.current;
     if(!token){setError('Open your saved payment link or sign in using your student login details.');return;}
-    try{const{data}=await api.get(path,{headers:registrationHeaders(token)});if(sequence!==loadSequence.current)return;setReg(data.data.registration);setPaymentOnHold(data.data.paymentOnHold!==false);setPaymentMode(data.data.paymentMode||'test');setError('');}
+    try{const{data}=await api.get(path,{headers:registrationHeaders(token)});if(sequence!==loadSequence.current)return;if(data.data.registration.registrationId!==registrationId){rememberRegistration(data.data.registration.registrationId,token);navigate('/talent-search/status/'+data.data.registration.registrationId,{replace:true});return;}setReg(data.data.registration);setPaymentOnHold(data.data.paymentOnHold!==false);setPaymentMode(data.data.paymentMode||'test');setError('');}
     catch(e){if(sequence===loadSequence.current)setError(talentError(e));}
   }
   useEffect(()=>{
