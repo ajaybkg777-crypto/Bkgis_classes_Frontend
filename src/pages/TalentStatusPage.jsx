@@ -2,7 +2,7 @@ import StudentPasswordChange from '../components/StudentPasswordChange';
 import ExamHelp from '../components/ExamHelp';
 import { useEffect,useState,useMemo,useRef } from 'react';
 import { Link,useLocation,useParams,useNavigate } from 'react-router-dom';
-import { CheckCircle2,ShieldCheck,Eye,EyeOff,LoaderCircle } from 'lucide-react';
+import { Download,FileText,CheckCircle2,ShieldCheck,Eye,EyeOff,LoaderCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { talentFeeLabel,talentPath,talentError,registrationHeaders,savedToken,rememberRegistration,openTalentCheckout,downloadTalentFile } from '../services/talent';
 
@@ -14,6 +14,8 @@ export default function TalentStatusPage(){
   const token=useMemo(()=>(sessionOverride?.registrationId===registrationId?sessionOverride.token:(/^[A-Za-z0-9_-]{43}$/.test(tokenFromLink||'')?tokenFromLink:savedToken(registrationId))),[registrationId,tokenFromLink,sessionOverride]);
   const [paymentOnHold,setPaymentOnHold]=useState(true),[paymentMode,setPaymentMode]=useState('test');
   const [reg,setReg]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[credentialsError,setCredentialsError]=useState(''),[credentialsAttempt,setCredentialsAttempt]=useState(0);
+  const [downloading,setDownloading]=useState(''),[downloadFeedback,setDownloadFeedback]=useState(null);
+  const downloadLock=useRef(false);
   const path=talentPath+'/registrations/'+registrationId;
   const registrationLoaded=reg?.registrationId===registrationId;
   const confirmed=registrationLoaded&&reg?.registrationStatus==='REGISTRATION_CONFIRMED'&&reg?.paymentStatus==='PAYMENT_SUCCESS';
@@ -60,10 +62,11 @@ export default function TalentStatusPage(){
     catch(e){setError(talentError(e));}finally{setBusy(false);}
   }
   async function download(kind){
-    setBusy(true);setError('');
-    try{await downloadTalentFile(path+'/'+kind,registrationId+'-'+kind+'.pdf',token);}
-    catch{setError(kind==='admit-card'?'Your admit card will be available after BKG CLASSES releases it.':'Your receipt could not be downloaded. Please try again.');}
-    finally{setBusy(false);}
+    if(downloadLock.current||busy)return;
+    downloadLock.current=true;setBusy(true);setDownloading(kind);setDownloadFeedback(null);
+    try{await downloadTalentFile(path+'/'+kind,registrationId+'-'+kind+'.pdf',token);setDownloadFeedback({kind:'success',message:(kind==='admit-card'?'Admit card':'Receipt')+' PDF download started. Check your browser Downloads.'});}
+    catch(e){const unpublished=kind==='admit-card'&&[404,409].includes(e.response?.status);setDownloadFeedback({kind:'error',message:unpublished?'Admit card is not released yet. Please check again after BKG CLASSES publishes it.':'The PDF could not be downloaded. Please check your connection and try again.'});}
+    finally{downloadLock.current=false;setDownloading('');setBusy(false);}
   }
   async function copyLogin(){
     try{await navigator.clipboard.writeText('Registration number: '+registrationId+'\nPassword: '+initialPassword);setNotice('Login details copied. Keep them private.');}
@@ -92,7 +95,7 @@ export default function TalentStatusPage(){
       {credentialsError&&<p className="talent-alert" role="alert">{credentialsError} <button type="button" onClick={()=>setCredentialsAttempt(value=>value+1)}>Retry login details</button></p>}
       <div className="talent-confirmed-actions">{initialPassword&&<button type="button" className="talent-button outline" onClick={copyLogin}>Copy login details</button>}<Link className="talent-button primary" to="/talent-search/login">Student login</Link></div>
       <Link className="talent-change-password-link" to={location.pathname+'?view=change-password'+location.hash}>Change your password</Link>
-      <div className="talent-confirmed-downloads"><button type="button" disabled={busy} onClick={()=>download('receipt')}>Download receipt</button><button type="button" disabled={busy} onClick={()=>download('admit-card')}>Download admit card (PDF)</button></div>
+      <div className="talent-download-panel"><h2>Your documents</h2><p>Download and save your PDFs for the examination.</p><div className="talent-confirmed-downloads"><button type="button" aria-busy={downloading==='receipt'} disabled={busy} onClick={()=>download('receipt')}>{downloading==='receipt'?<LoaderCircle className="talent-download-spinner" size={19} aria-hidden="true"/>:<FileText size={19} aria-hidden="true"/>}{downloading==='receipt'?'Preparing receipt...':'Download receipt'}</button><button type="button" aria-busy={downloading==='admit-card'} disabled={busy} onClick={()=>download('admit-card')}>{downloading==='admit-card'?<LoaderCircle className="talent-download-spinner" size={19} aria-hidden="true"/>:<Download size={19} aria-hidden="true"/>}{downloading==='admit-card'?'Preparing admit card...':'Download admit card (PDF)'}</button></div><div aria-live="polite" aria-atomic="true">{downloading&&<p className="talent-download-feedback">Preparing your PDF. Please keep this page open.</p>}{downloadFeedback&&<p className={'talent-download-feedback '+downloadFeedback.kind} role={downloadFeedback.kind==='error'?'alert':undefined}>{downloadFeedback.kind==='success'&&<CheckCircle2 size={18} aria-hidden="true"/>}{downloadFeedback.message}</p>}</div></div>
     </section>:<section className="talent-card talent-payment-step">
       <div className="talent-status-icon"><ShieldCheck size={40} aria-hidden="true"/></div><span className="talent-eyebrow">BKG TALENT SEARCH EXAMINATION</span>
       <h1>{reg.paymentStatus==='PAYMENT_REFUNDED'?'Payment refunded':'Complete your payment'}</h1>
