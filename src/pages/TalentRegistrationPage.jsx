@@ -10,7 +10,7 @@ import { validRegistrationId,talentFeeLabel,talentPath,talentError,newRegistrati
 export const talentFields=[
   ['name','Student full name','text',1],['dateOfBirth','Date of birth','date',1],['gender','Gender','select',1,['Male','Female','Other']],['schoolName','School name','text',1],['className','Current class','select',1],['subject','Exam subject','select',1,['Biology','Mathematics']],['board','Board','select',1,['CBSE','MP Board (MPBSE)','ICSE / ISC','State Board','NIOS','Other']],['mobile','Student mobile number','tel',1],['email','Student / Father email address','email',1],['state','State','text',1],['district','District','text',1],['city','City / village','text',1],['address','Complete address','textarea',1],['pinCode','PIN code','text',1],
   ['fatherName',"Father's name",'text',2],['fatherOccupation',"Father's occupation",'text',2],['fatherMobile',"Father's contact number",'tel',2],
-  ['motherName',"Mother's name",'text',3],['motherOccupation',"Mother's occupation",'text',3],['motherMobile',"Mother's contact number",'tel',3],
+  ['motherName',"Mother's name",'text',3],['motherOccupation',"Mother's occupation",'text',3],
 ];
 const empty=Object.fromEntries(talentFields.map(([key])=>[key,''])),steps=['Student details',"Father's details","Mother's details",'Review & submit'];
 const sectionNotes=['Enter the student, school, contact and complete address details.',"Enter the father's occupation and contact details.","Enter the mother's occupation and contact details."];
