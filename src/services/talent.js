@@ -17,8 +17,8 @@ export async function recoverSavedRegistration(profile){
 }
 let checkoutPromise;
 function loadCheckout(){if(window.Razorpay)return Promise.resolve();if(checkoutPromise)return checkoutPromise;checkoutPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';script.async=true;script.onload=()=>{if(window.Razorpay)resolve();else{checkoutPromise=null;script.remove();reject(new Error('Secure checkout is unavailable'));}};script.onerror=()=>{checkoutPromise=null;script.remove();reject(new Error('Secure checkout could not load. Check your connection and retry.'));};document.head.appendChild(script);});return checkoutPromise;}
-export async function openTalentCheckout(registration,token,{onVerified,onMessage,onBusy}){
-  onBusy?.(true);const headers=registrationHeaders(token),path=talentPath+'/registrations/'+registration.registrationId;
+export async function openTalentCheckout(registration,token,{onVerified,onMessage,onBusy,checkoutPath}){
+  onBusy?.(true);const headers=registrationHeaders(token),path=checkoutPath||talentPath+'/registrations/'+registration.registrationId;
   try{
     const {data}=await api.post(path+'/order',{}, {headers});await loadCheckout();
     const options={key:data.data.keyId,order_id:data.data.order.id,amount:data.data.order.amount,currency:'INR',name:data.data.schoolName,description:'BKG Talent Search Examination registration',prefill:{name:registration.profile.name,email:registration.profile.email,contact:registration.profile.mobile},theme:{color:'#173B63'},modal:{ondismiss(){onBusy?.(false);onMessage?.('Checkout closed. Your form details are saved. Continue payment here when you are ready.');}},handler:async response=>{

@@ -11,7 +11,7 @@ test('Talent Search student experience: validation, multi-step review and paymen
   window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
   const server=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});t.after(async()=>{await server.close();dom.window.close();});
   const React=await import('react'),{MemoryRouter,Routes,Route,useLocation}=await import('react-router-dom');
-  const{render,screen,fireEvent,waitFor,cleanup}=await import('@testing-library/react');
+  const{render,screen,fireEvent,waitFor,cleanup,act}=await import('@testing-library/react');
   const{default:Registration}=await server.ssrLoadModule('/src/pages/TalentRegistrationPage.jsx');
   const{api}=await server.ssrLoadModule('/src/services/api.js');
   const service=await server.ssrLoadModule('/src/services/talent.js');
@@ -118,6 +118,21 @@ test('Talent Search student experience: validation, multi-step review and paymen
     render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/recover#token='+token]},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/recover',element:React.createElement(Recovery)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement(Recovered)}))));
     assert.equal(calls.length,0);fireEvent.click(screen.getByRole('button',{name:'Open my saved registration'}));await screen.findByText('Recovered application opened');assert.deepEqual(calls,[{path:'/public/talent/registration-recovery/verify',body:{token}}]);assert.equal(service.savedToken('BKG-7M4K2P8R'),access);
     cleanup();api.post=originalPost;sessionStorage.clear();
+  });
+  await t.test('Continue to secure payment opens Razorpay directly for a previously failed application without browser storage',async()=>{
+    sessionStorage.clear();const originalPost=api.post,originalRazorpay=window.Razorpay,{default:RetryPayment}=await server.ssrLoadModule('/src/pages/TalentPaymentRetryPage.jsx'),profile=JSON.parse(posted[0].body.get('details')),token='synthetic.retry.token';
+    const {saveRegistrationDraft}=await server.ssrLoadModule('/src/services/registrationDraft.js');saveRegistrationDraft({form:profile,step:3,session:service.newRegistrationSession()});
+    let opens=0,options,confirmed=false;const calls=[];
+    const registration=()=>({registrationStatus:confirmed?'REGISTRATION_CONFIRMED':'FORM_SUBMITTED',paymentStatus:confirmed?'PAYMENT_SUCCESS':'PAYMENT_FAILED',amountPaise:10000,currency:'INR'});
+    api.get=async path=>path.endsWith('/settings')?defaultGet():({data:{data:{registration:registration(),paymentOnHold:false}}});
+    api.post=async(path,body,headers)=>{calls.push(path);if(path.endsWith('/registrations'))return {data:{data:{checkout:{accessToken:token}}}};assert.equal(headers.headers['X-Registration-Token'],token);if(path.endsWith('/order'))return {data:{data:{order:{id:'order_Saved1234',amount:10000,currency:'INR'},keyId:'rzp_test_synthetic',schoolName:'BKG CLASSES'}}};if(path.endsWith('/verify')){confirmed=true;return {data:{data:{registration:registration()}}};}throw Error('Unexpected retry endpoint');};
+    window.Razorpay=class{constructor(value){options=value;}on(){}open(){opens++;options.modal.ondismiss();}};
+    render(React.createElement(MemoryRouter,{initialEntries:['/talent-search']},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search',element:React.createElement(Registration)}),React.createElement(Route,{path:'/talent-search/payment',element:React.createElement(RetryPayment)}))));
+    await screen.findByText('Review your details');fireEvent.click(screen.getByLabelText(/I confirm that the details are correct/));fireEvent.click(screen.getByRole('button',{name:'Submit registration'}));
+    await waitFor(()=>assert.equal(opens,1));assert.equal(screen.queryByRole('button',{name:'Email me a recovery link'}),null);assert.equal(options.order_id,'order_Saved1234');assert.equal(calls.filter(path=>path.endsWith('/registrations')).length,1);
+    fireEvent.click(screen.getByRole('button',{name:/Pay .* securely/}));await waitFor(()=>assert.equal(opens,2));assert.equal(options.order_id,'order_Saved1234');
+    await act(async()=>{await options.handler({razorpay_order_id:'order_Saved1234',razorpay_payment_id:'pay_Captured1234',razorpay_signature:'synthetic'});});await screen.findByRole('heading',{name:'Payment verified'});assert.ok(screen.getByText(/emailed to the address used in your original form/));assert.equal(screen.queryByRole('button',{name:/Pay .* securely/}),null);assert.equal(calls.some(path=>path.includes('/credentials')||path.includes('registration-recovery')),false);
+    cleanup();api.post=originalPost;api.get=defaultGet;window.Razorpay=originalRazorpay;sessionStorage.clear();
   });
   await t.test('duplicate form recovery requires the saved private token and the same student identity',async()=>{
     const id='BKG-7M4K2P8R',token='T'.repeat(43),profile={name:'Test Student',dateOfBirth:'2014-01-02',fatherMobile:'9876543210'};

@@ -49,6 +49,10 @@ export default function TalentRegistrationPage(){
     try{
       const body=new FormData();body.append('details',JSON.stringify({...form,parentMobile:form.fatherMobile}));body.append('consent',String(consent));
       const {data}=await api.post(talentPath+'/registrations',body,{headers:{'X-Registration-Token':session.current.token,'Idempotency-Key':session.current.idempotencyKey}});
+      if(typeof data?.data?.checkout?.accessToken==='string'){
+        try{const recovered=await recoverSavedRegistration(form);if(recovered){const id=recovered.registration.registrationId;rememberRegistration(id,recovered.token);clearRegistrationDraft();navigate('/talent-search/status/'+id+'#token='+recovered.token,{state:{startPayment:true}});return;}}catch{/* A payment-only session also works without the original browser session. */}
+        navigate('/talent-search/payment#token='+data.data.checkout.accessToken,{state:{startPayment:true}});return;
+      }
       const id=data.data.registration.registrationId;rememberRegistration(id,session.current.token);clearRegistrationDraft();navigate('/talent-search/status/'+id+'#token='+session.current.token,{state:{startPayment:true}});
     }catch(error){
       if(error.response?.data?.error?.code==='ALREADY_REGISTERED'){
