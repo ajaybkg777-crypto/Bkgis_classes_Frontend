@@ -92,6 +92,27 @@ test('Talent Search student experience: validation, multi-step review and paymen
     fireEvent.click(screen.getByLabelText(/I confirm that the details are correct/));fireEvent.click(screen.getByRole('button',{name:'Submit registration'}));await screen.findByText('Saved registration status page');
     assert.equal(posted.length,1);assert.match(posted[0].options.headers['X-Registration-Token'],/^[A-Za-z0-9_-]{43}$/);assert.equal(JSON.parse(posted[0].body.get('details')).schoolName,'Test School');assert.equal(JSON.parse(posted[0].body.get('details')).className,'4');assert.equal(JSON.parse(posted[0].body.get('details')).dateOfBirth,'2014-01-02');assert.equal(JSON.parse(posted[0].body.get('details')).board,'CBSE');assert.equal(JSON.parse(posted[0].body.get('details')).parentMobile,'9876543210');assert.equal(posted[0].body.get('consent'),'true');assert.equal(posted[0].body.get('photograph'),null);assert.equal(posted[0].body.get('document'),null);assert.ok(sessionStorage.getItem('bkg-talent:BKG-TSE-11111111111111'));cleanup();
   });
+  await t.test('resubmitting after failed payment opens the original private application instead of a duplicate error',async()=>{
+    const originalPost=api.post,id='BKG-TSE-11111111111111',token=service.savedToken(id),profile=JSON.parse(posted[0].body.get('details'));
+    const {saveRegistrationDraft}=await server.ssrLoadModule('/src/services/registrationDraft.js');
+    saveRegistrationDraft({form:profile,step:3,session:service.newRegistrationSession()});
+    api.post=async()=>{throw {response:{status:409,data:{error:{code:'ALREADY_REGISTERED',message:'Duplicate registration'}}}};};
+    api.get=async(path,options)=>{if(path.endsWith('/settings'))return defaultGet();assert.equal(options.headers['X-Registration-Token'],token);return {data:{data:{registration:{registrationId:id,profile,paymentStatus:'PAYMENT_FAILED'}}}};};
+    render(element());await screen.findByText('Review your details');fireEvent.click(screen.getByLabelText(/I confirm that the details are correct/));fireEvent.click(screen.getByRole('button',{name:'Submit registration'}));
+    await screen.findByText('Saved registration status page');assert.equal(service.savedToken(id),token);assert.equal(screen.queryByText('Duplicate registration'),null);
+    cleanup();api.post=originalPost;api.get=defaultGet;
+  });
+  await t.test('duplicate form recovery requires the saved private token and the same student identity',async()=>{
+    const id='BKG-7M4K2P8R',token='T'.repeat(43),profile={name:'Test Student',dateOfBirth:'2014-01-02',fatherMobile:'9876543210'};
+    sessionStorage.clear();let reads=0;
+    api.get=async(path,options)=>{reads++;assert.equal(path,'/public/talent/registrations/'+id);assert.equal(options.headers['X-Registration-Token'],token);return {data:{data:{registration:{registrationId:id,paymentStatus:'PAYMENT_FAILED',profile:{...profile,parentMobile:profile.fatherMobile}}}}};};
+    assert.equal(await service.recoverSavedRegistration(profile),null);assert.equal(reads,0);
+    service.rememberRegistration(id,token);
+    const recovered=await service.recoverSavedRegistration({...profile,name:'TEST  STUDENT'});assert.equal(recovered.registration.registrationId,id);assert.equal(recovered.token,token);
+    for(const changed of [{name:'Other Student'},{dateOfBirth:'2014-02-02'},{fatherMobile:'9876543211'}])assert.equal(await service.recoverSavedRegistration({...profile,...changed}),null);
+    api.get=async()=>{throw {response:{status:404}};};await assert.rejects(service.recoverSavedRegistration(profile));
+    sessionStorage.clear();api.get=defaultGet;
+  });
   await t.test('student login reports invalid credentials and saves only a successful student session',async()=>{
     const {default:StudentLogin}=await server.ssrLoadModule('/src/pages/TalentLoginPage.jsx');
     render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/login']},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/login',element:React.createElement(StudentLogin)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement('p',null,'Student portal opened')}))));
