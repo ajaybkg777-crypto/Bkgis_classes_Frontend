@@ -102,6 +102,23 @@ test('Talent Search student experience: validation, multi-step review and paymen
     await screen.findByText('Saved registration status page');assert.equal(service.savedToken(id),token);assert.equal(screen.queryByText('Duplicate registration'),null);
     cleanup();api.post=originalPost;api.get=defaultGet;
   });
+  await t.test('duplicate application without browser storage offers email recovery instead of another registration submission',async()=>{
+    sessionStorage.clear();const originalPost=api.post,profile=JSON.parse(posted[0].body.get('details')),requests=[];
+    const {saveRegistrationDraft}=await server.ssrLoadModule('/src/services/registrationDraft.js');saveRegistrationDraft({form:profile,step:3,session:service.newRegistrationSession()});
+    api.post=async(path,body)=>{requests.push({path,body});if(path.endsWith('/registrations'))throw {response:{status:409,data:{error:{code:'ALREADY_REGISTERED',message:'Duplicate registration'}}}};return {data:{data:{message:'If the details match, check the registered inbox.'}}};};
+    render(element());await screen.findByText('Review your details');fireEvent.click(screen.getByLabelText(/I confirm that the details are correct/));fireEvent.click(screen.getByRole('button',{name:'Submit registration'}));
+    const recovery=await screen.findByRole('button',{name:'Email me a recovery link'});assert.equal(screen.queryByRole('button',{name:'Submit registration'}),null);assert.equal(screen.queryByText('Duplicate registration'),null);
+    fireEvent.click(recovery);await screen.findByText('If the details match, check the registered inbox.');assert.equal(requests.length,2);assert.equal(requests[1].path,'/public/talent/registration-recovery');assert.deepEqual(requests[1].body,{name:profile.name,dateOfBirth:profile.dateOfBirth,fatherMobile:profile.fatherMobile,email:profile.email});assert.equal(screen.getByRole('button',{name:'Recovery link requested'}).disabled,true);
+    cleanup();api.post=originalPost;sessionStorage.clear();
+  });
+  await t.test('email recovery needs an explicit click, consumes only the private link and opens saved status without automatically charging',async()=>{
+    const {default:Recovery}=await server.ssrLoadModule('/src/pages/TalentRecoveryPage.jsx'),originalPost=api.post,token='R'.repeat(43),access='A'.repeat(43);let calls=[];
+    api.post=async(path,body)=>{calls.push({path,body});return {data:{data:{registrationId:'BKG-7M4K2P8R',accessToken:access}}};};
+    function Recovered(){const location=useLocation();assert.equal(location.hash,'');assert.equal(location.state?.startPayment,undefined);return React.createElement('p',null,'Recovered application opened');}
+    render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/recover#token='+token]},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/recover',element:React.createElement(Recovery)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement(Recovered)}))));
+    assert.equal(calls.length,0);fireEvent.click(screen.getByRole('button',{name:'Open my saved registration'}));await screen.findByText('Recovered application opened');assert.deepEqual(calls,[{path:'/public/talent/registration-recovery/verify',body:{token}}]);assert.equal(service.savedToken('BKG-7M4K2P8R'),access);
+    cleanup();api.post=originalPost;sessionStorage.clear();
+  });
   await t.test('duplicate form recovery requires the saved private token and the same student identity',async()=>{
     const id='BKG-7M4K2P8R',token='T'.repeat(43),profile={name:'Test Student',dateOfBirth:'2014-01-02',fatherMobile:'9876543210'};
     sessionStorage.clear();let reads=0;

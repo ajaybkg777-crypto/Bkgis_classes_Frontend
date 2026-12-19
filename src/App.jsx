@@ -21,6 +21,7 @@ const TalentRegistrationPage=React.lazy(()=>import('./pages/TalentRegistrationPa
 const TalentStatusPage=React.lazy(()=>import('./pages/TalentStatusPage'));
 const TalentLoginPage=React.lazy(()=>import('./pages/TalentLoginPage'));
 const TalentPasswordSetupPage=React.lazy(()=>import('./pages/TalentPasswordSetupPage'));
+const TalentRecoveryPage=React.lazy(()=>import('./pages/TalentRecoveryPage'));
 
 /* ============ LAYOUT ============ */
 function PublicLayout({ children }) {
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/talent-search" element={<PublicLayout><TalentRegistrationPage /></PublicLayout>} />
           <Route path="/talent-search/login" element={<PublicLayout><TalentLoginPage /></PublicLayout>} />
           <Route path="/talent-search/password-setup" element={<PublicLayout><TalentPasswordSetupPage /></PublicLayout>} />
+          <Route path="/talent-search/recover" element={<PublicLayout><TalentRecoveryPage /></PublicLayout>} />
           <Route path="/talent-search/status/:registrationId" element={<PublicLayout><TalentStatusPage /></PublicLayout>} />
          
 
