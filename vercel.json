@@ -13,6 +13,18 @@
       "destination": "https://veteran-darkgoldenrod-bison-02.hostingersite.com/media/:path*"
     },
     {
+      "source": "/robots.txt",
+      "destination": "/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap.xml"
+    },
+    {
+      "source": "/:page(about|courses|results|faculty|contact|talent-search)",
+      "destination": "/:page/index.html"
+    },
+    {
       "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
@@ -73,6 +85,14 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/talent-search/status/:path*",
+      "headers": [{"key":"X-Robots-Tag","value":"noindex, follow"}]
+    },
+    {
+      "source": "/talent-search/:page(login|password-setup|recover|payment)",
+      "headers": [{"key":"X-Robots-Tag","value":"noindex, follow"}]
     }
   ],
   "installCommand": "node tooling/vercelNpm.mjs ci"
