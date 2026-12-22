@@ -21,7 +21,10 @@ export async function openTalentCheckout(registration,token,{onVerified,onMessag
   onBusy?.(true);const headers=registrationHeaders(token),path=checkoutPath||talentPath+'/registrations/'+registration.registrationId;
   try{
     const {data}=await api.post(path+'/order',{}, {headers});await loadCheckout();
-    const options={key:data.data.keyId,order_id:data.data.order.id,amount:data.data.order.amount,currency:'INR',name:data.data.schoolName,description:'BKG Talent Search Examination registration',prefill:{name:registration.profile.name,email:registration.profile.email,contact:registration.profile.mobile},theme:{color:'#173B63'},modal:{ondismiss(){onBusy?.(false);onMessage?.('Checkout closed. Your form details are saved. Continue payment here when you are ready.');}},handler:async response=>{
+    // Reuse details already collected by the registration form at checkout.
+    const contact=registration.profile.mobile;
+    const email=registration.profile.email;
+    const options={key:data.data.keyId,order_id:data.data.order.id,amount:data.data.order.amount,currency:'INR',name:data.data.schoolName,description:'BKG Talent Search Examination registration',prefill:{name:registration.profile.name,email,contact:/^[6-9]\d{9}$/.test(contact)?'+91'+contact:contact},hidden:{contact:!!contact,email:!!email},theme:{color:'#173B63'},modal:{ondismiss(){onBusy?.(false);onMessage?.('Checkout closed. Your form details are saved. Continue payment here when you are ready.');}},handler:async response=>{
       onBusy?.(true);try{const result=await api.post(path+'/verify',response,{headers});onVerified?.(result.data.data.registration);}catch(error){onMessage?.(talentError(error)+' Use Check payment status before paying again.');}finally{onBusy?.(false);}
     }};
     const checkout=new window.Razorpay(options);checkout.on('payment.failed',async()=>{onMessage?.('The payment attempt was unsuccessful. We are checking the payment status; do not create a new registration.');try{const result=await api.post(path+'/reconcile',{}, {headers});onVerified?.(result.data.data.registration);}catch{/* The status page offers reconciliation without treating a browser event as proof. */}finally{onBusy?.(false);}});checkout.open();
