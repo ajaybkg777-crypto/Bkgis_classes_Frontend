@@ -21,6 +21,16 @@ test('Talent Search student experience: validation, multi-step review and paymen
   api.post=async(path,body,options)=>{posted.push({path,body,options});return {data:{data:{registration:{registrationId:'BKG-TSE-11111111111111'}}}};};
   const defaultGet=api.get;t.afterEach(()=>{cleanup();api.get=defaultGet;localStorage.clear();window.history.replaceState({},'', '/talent-search');});
   const element=()=>React.createElement(MemoryRouter,{initialEntries:['/talent-search']},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search',element:React.createElement(Registration)}),React.createElement(Route,{path:'/talent-search/status/:id',element:React.createElement('p',null,'Saved registration status page')})));
+  await t.test('school autocomplete selects the explicit branch and permits Other School',async()=>{
+    const {default:SchoolInput}=await server.ssrLoadModule('/src/components/SchoolInput.jsx');
+    const school={_id:'123456789012345678901234',name:'Branch School',branchLabel:'Kasrawad Road, Khargone'};let selected;
+    api.get=async()=>({data:{data:{items:[school]}}});
+    function Field(){const [value,setValue]=React.useState('');return React.createElement(SchoolInput,{value,'aria-label':'School name',onChange:e=>setValue(e.target.value),onSelect:s=>{selected=s;setValue(s.name);},onOther:()=>{selected=undefined;}});}
+    render(React.createElement(Field));const input=screen.getByRole('combobox',{name:'School name'});
+    fireEvent.change(input,{target:{value:'Branch'}});const option=await screen.findByRole('option');
+    assert.match(option.textContent,/Kasrawad Road/);fireEvent.click(option);assert.equal(selected._id,school._id);assert.equal(input.value,school.name);
+    fireEvent.click(screen.getByRole('button',{name:/Other School/}));assert.equal(selected,undefined);
+  });
   await t.test('registration displays the server fee without a fixed INR 100 price',async()=>{
     render(element());await screen.findByLabelText(/Student full name/);
     assert.ok(screen.getAllByText(service.talentFeeLabel(100),{exact:true}).length>=2);
