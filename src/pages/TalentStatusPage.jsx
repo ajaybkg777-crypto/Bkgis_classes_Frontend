@@ -1,5 +1,6 @@
 import StudentPasswordChange from '../components/StudentPasswordChange';
 import ExamHelp from '../components/ExamHelp';
+import UpiQrFallback from '../components/UpiQrFallback';
 import { useEffect,useState,useMemo,useRef } from 'react';
 import { Link,useLocation,useParams,useNavigate } from 'react-router-dom';
 import { Download,FileText,CheckCircle2,ShieldCheck,Eye,EyeOff,LoaderCircle } from 'lucide-react';
@@ -35,9 +36,9 @@ export default function TalentStatusPage(){
     return()=>{loadSequence.current++;clearInterval(interval);window.removeEventListener('focus',load);};
   },[registrationId,token]);
 
-  function pay(){
+  function pay(upiQr=false){
     setNotice('');setError('');
-    return openTalentCheckout(reg,token,{onVerified:next=>{setReg(next);load();},onMessage:setNotice,onBusy:setBusy});
+    return openTalentCheckout(reg,token,{upiQr,onVerified:next=>{setReg(next);load();},onMessage:setNotice,onBusy:setBusy});
   }
   useEffect(()=>{
     if(!registrationLoaded||confirmed||paymentOnHold||reg.paymentStatus==='PAYMENT_REFUNDED'||!location.state?.startPayment||checkoutStarted.current)return;
@@ -103,9 +104,9 @@ export default function TalentStatusPage(){
       {reg.paymentStatus!=='PAYMENT_REFUNDED'&&<><div className="talent-checkout-amount"><span>Registration fee</span><strong>{fee}</strong></div>
         {paymentOnHold?<p className="talent-notice">Online payment is temporarily paused. Your form details are saved.</p>:<>
           {paymentMode==='test'&&<p className="talent-notice">TEST MODE: no real money will be charged.</p>}
-          <p className="talent-muted">For UPI, open this page in your phone browser to pay with a UPI app, or scan the QR code shown at checkout on a computer. Available methods depend on Razorpay.</p>
-          <button type="button" className="talent-button primary" disabled={busy} onClick={pay}>{busy?<><LoaderCircle size={18} aria-hidden="true"/>Opening secure checkout...</>:'Pay '+fee+' securely'}</button>
+          <button type="button" className="talent-button primary" disabled={busy} onClick={()=>pay()}>{busy?<><LoaderCircle size={18} aria-hidden="true"/>Opening secure checkout...</>:'Pay '+fee+' securely'}</button>
           <button type="button" className="talent-payment-refresh" disabled={busy} onClick={reconcile}>Check payment status</button>
+          <UpiQrFallback disabled={busy} onPay={()=>pay(true)}/>
         </>}
       </>}
       <Link className="talent-back-link" to="/talent-search">Examination details</Link>

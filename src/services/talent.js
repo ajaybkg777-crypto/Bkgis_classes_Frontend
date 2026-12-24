@@ -17,16 +17,22 @@ export async function recoverSavedRegistration(profile){
 }
 let checkoutPromise;
 function loadCheckout(){if(window.Razorpay)return Promise.resolve();if(checkoutPromise)return checkoutPromise;checkoutPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';script.async=true;script.onload=()=>{if(window.Razorpay)resolve();else{checkoutPromise=null;script.remove();reject(new Error('Secure checkout is unavailable'));}};script.onerror=()=>{checkoutPromise=null;script.remove();reject(new Error('Secure checkout could not load. Check your connection and retry.'));};document.head.appendChild(script);});return checkoutPromise;}
-export async function openTalentCheckout(registration,token,{onVerified,onMessage,onBusy,checkoutPath}){
+export async function openTalentCheckout(registration,token,{onVerified,onMessage,onBusy,checkoutPath,upiQr=false}){
   onBusy?.(true);const headers=registrationHeaders(token),path=checkoutPath||talentPath+'/registrations/'+registration.registrationId;
   try{
     const {data}=await api.post(path+'/order',{}, {headers});await loadCheckout();
     // Reuse details already collected by the registration form at checkout.
     const contact=registration.profile.mobile;
     const email=registration.profile.email;
+    // Keep checkout in the current browser and let Razorpay handle supported UPI flows.
+    // Display configuration cannot enable a payment method disabled on the merchant account.
+    const display=upiQr
+      ?{blocks:{upi_qr:{name:'Pay using UPI QR',instruments:[{method:'upi',flows:['qr']}]}},sequence:['block.upi_qr'],preferences:{show_default_blocks:true}}
+      :{sequence:['upi'],preferences:{show_default_blocks:true}};
     const options={key:data.data.keyId,order_id:data.data.order.id,amount:data.data.order.amount,currency:'INR',name:data.data.schoolName,description:'BKG Talent Search Examination registration',prefill:{name:registration.profile.name,email,contact:/^[6-9]\d{9}$/.test(contact)?'+91'+contact:contact},hidden:{contact:!!contact,email:!!email},theme:{color:'#173B63'},modal:{ondismiss(){onBusy?.(false);onMessage?.('Checkout closed. Your form details are saved. Continue payment here when you are ready.');}},handler:async response=>{
       onBusy?.(true);try{const result=await api.post(path+'/verify',response,{headers});onVerified?.(result.data.data.registration);}catch(error){onMessage?.(talentError(error)+' Use Check payment status before paying again.');}finally{onBusy?.(false);}
     }};
+    options.config={display};
     const checkout=new window.Razorpay(options);checkout.on('payment.failed',async()=>{onMessage?.('The payment attempt was unsuccessful. We are checking the payment status; do not create a new registration.');try{const result=await api.post(path+'/reconcile',{}, {headers});onVerified?.(result.data.data.registration);}catch{/* The status page offers reconciliation without treating a browser event as proof. */}finally{onBusy?.(false);}});checkout.open();
   }catch(error){onBusy?.(false);onMessage?.(error.response?talentError(error):error.message);}
 }

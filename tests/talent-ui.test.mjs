@@ -131,7 +131,32 @@ test('Talent Search student experience: validation, multi-step review and paymen
     await screen.findByText('Review your details');fireEvent.click(screen.getByLabelText(/I confirm that the details are correct/));fireEvent.click(screen.getByRole('button',{name:'Submit registration'}));
     await waitFor(()=>assert.equal(opens,1));assert.equal(screen.queryByRole('button',{name:'Email me a recovery link'}),null);assert.equal(options.order_id,'order_Saved1234');assert.equal(calls.filter(path=>path.endsWith('/registrations')).length,1);
     fireEvent.click(screen.getByRole('button',{name:/Pay .* securely/}));await waitFor(()=>assert.equal(opens,2));assert.equal(options.order_id,'order_Saved1234');
+    assert.deepEqual(options.config.display.sequence,['upi']);
+    fireEvent.click(screen.getByRole('button',{name:'Try UPI QR payment'}));await waitFor(()=>assert.equal(opens,3));
+    assert.equal(options.order_id,'order_Saved1234');assert.deepEqual(options.config.display.blocks.upi_qr.instruments,[{method:'upi',flows:['qr']}]);assert.equal(options.config.display.preferences.show_default_blocks,true);
     await act(async()=>{await options.handler({razorpay_order_id:'order_Saved1234',razorpay_payment_id:'pay_Captured1234',razorpay_signature:'synthetic'});});await screen.findByRole('heading',{name:'Payment verified'});assert.ok(screen.getByText(/emailed to the address used in your original form/));assert.equal(screen.queryByRole('button',{name:/Pay .* securely/}),null);assert.equal(calls.some(path=>path.includes('/credentials')||path.includes('registration-recovery')),false);
+    cleanup();api.post=originalPost;api.get=defaultGet;window.Razorpay=originalRazorpay;sessionStorage.clear();
+  });
+  await t.test('the original payment page requests UPI QR in the same checkout session without changing browsers',async()=>{
+    const {default:Status}=await server.ssrLoadModule('/src/pages/TalentStatusPage.jsx'),id='BKG-7M4K2P8R',token='q'.repeat(43),originalPost=api.post,originalRazorpay=window.Razorpay;
+    let options,opens=0,confirmed=false;const calls=[];
+    const registration=()=>({registrationId:id,profile:{name:'Synthetic Student',email:'synthetic@example.test',mobile:'9000000000'},registrationStatus:confirmed?'REGISTRATION_CONFIRMED':'FORM_SUBMITTED',paymentStatus:confirmed?'PAYMENT_SUCCESS':'PAYMENT_PENDING',amountPaise:10000});
+    api.get=async()=>({data:{data:{registration:registration(),paymentOnHold:false,paymentMode:'live'}}});
+    api.post=async(path,body,config)=>{
+      calls.push(path);assert.equal(config.headers['X-Registration-Token'],token);
+      if(path.endsWith('/order'))return {data:{data:{order:{id:'order_Existing123',amount:10000,currency:'INR'},keyId:'rzp_live_synthetic',schoolName:'BKG CLASSES'}}};
+      if(path.endsWith('/verify')){confirmed=true;return {data:{data:{registration:registration()}}};}
+      if(path.endsWith('/credentials'))return {data:{data:{credentials:null}}};
+      throw Error('Unexpected payment request');
+    };
+    window.Razorpay=class{constructor(value){options=value;}on(){}open(){opens++;}};
+    render(React.createElement(MemoryRouter,{initialEntries:['/talent-search/status/'+id+'#token='+token]},React.createElement(Routes,null,React.createElement(Route,{path:'/talent-search/status/:registrationId',element:React.createElement(Status)}))));
+    const qr=await screen.findByRole('button',{name:'Try UPI QR payment'});assert.equal(opens,0);
+    fireEvent.click(qr);await waitFor(()=>assert.equal(opens,1));
+    assert.equal(options.order_id,'order_Existing123');assert.equal(options.amount,10000);assert.deepEqual(options.config.display.blocks.upi_qr.instruments,[{method:'upi',flows:['qr']}]);assert.equal(options.config.display.preferences.show_default_blocks,true);
+    assert.equal(screen.getByRole('button',{name:'Try UPI QR payment'}).disabled,true);assert.equal(calls.filter(path=>path.endsWith('/order')).length,1);assert.equal(screen.queryByText('Registration confirmed'),null);
+    await act(async()=>{await options.handler({razorpay_order_id:'order_Existing123',razorpay_payment_id:'pay_Captured123',razorpay_signature:'synthetic'});});
+    await screen.findByRole('heading',{name:'Registration confirmed'});assert.equal(screen.queryByRole('button',{name:'Try UPI QR payment'}),null);
     cleanup();api.post=originalPost;api.get=defaultGet;window.Razorpay=originalRazorpay;sessionStorage.clear();
   });
   await t.test('duplicate form recovery requires the saved private token and the same student identity',async()=>{
